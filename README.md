@@ -9,3 +9,5 @@ Open `index.html` in a browser.
 Single self-contained HTML file; no build step. Check browser console for errors.
 
 Tabs: Assets, Performance (Rate of return), Orders, Watchlist, History, Strategy.
+
+Live site: https://jeffxiao.github.io/jim-p-l-dashboard/
