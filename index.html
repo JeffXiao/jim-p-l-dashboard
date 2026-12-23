@@ -65,18 +65,34 @@
   .summary .value{font-size:20px;font-weight:700;letter-spacing:.1px;line-height:1.2}
   .value.profit{color:var(--green-bright)}
   .value.loss{color:var(--red-bright)}
+  /* Profit/Loss percentages (Jeff, Dec 23, 2026): each dollar
+     figure also shows its % of the $100,000 starting account,
+     colored by sign like the chart hover values -- positive
+     green, negative red. Slightly smaller than the dollars so
+     "+$514.50 (+0.51%)" fits one line at phone width; the %
+     itself never breaks across lines. */
+  .summary .value .pct{font-size:15px;font-weight:700;white-space:nowrap}
+  .summary .value .pct.pos{color:var(--green-bright)}
+  .summary .value .pct.neg{color:var(--red-bright)}
   .summary .sub{font-size:12.5px;color:var(--muted-2);margin-top:4px;line-height:1.4}
   .summary-note{padding:10px 20px 0;color:var(--muted-2);font-size:13px;line-height:1.55}
   .summary-note strong{color:var(--text-2);font-weight:600}
-  /* Rate of return (top of Performance): cumulative return % of
+  /* Rate of return (below Profit/Loss in Performance): cumulative return % of
      the paper account vs common indexes, broker-style (Jeff,
      Dec 23, 2026). Chart is inline SVG drawn by renderReturnChart()
      from the RETURN_POINTS / INDEX_SERIES data in the script. */
   .ror{padding:22px 20px 4px}
-  .ror h2{font-size:24px;line-height:1.15;font-weight:800;margin:0 0 10px;letter-spacing:.1px}
-  .ror-headline{margin:0;color:var(--text-2);font-size:16px;line-height:1.55}
-  .ror-headline .ror-value{color:var(--green-bright);font-weight:700;white-space:nowrap}
-  .ror-headline .ror-value.neg{color:var(--red-bright)}
+  .ror h2{font-size:24px;line-height:1.15;font-weight:800;margin:0 0 6px;letter-spacing:.1px}
+  /* Heading value (Jeff, Dec 23, 2026): "Rate of return +0.39%"
+     with the % green when positive (red when negative), updating
+     with the selected time range. The full cumulative-return
+     sentence lives in the heading hoverover (.wl-tip pattern),
+     not as a visible paragraph. */
+  .ror-heading-value{color:var(--green-bright);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ror-heading-value.neg{color:var(--red-bright)}
+  .ror-heading-value.none{color:var(--muted-2)}
+  .ror .ror-value{color:var(--green-bright);font-weight:700;white-space:nowrap}
+  .ror .ror-value.neg{color:var(--red-bright)}
   .ror-calc{margin:8px 0 4px}
   .ror-calc summary{color:var(--blue);font-size:15px;cursor:pointer;list-style:none}
   .ror-calc summary::-webkit-details-marker{display:none}
@@ -84,7 +100,7 @@
   /* Time-range selector (3M | 1Y | 2025 | YTD | Max), broker-style
      as in Jeff's screenshot (Dec 23, 2026): plain labels separated
      by thin dividers, the selected range boxed. Clicking one
-     re-renders the chart and headline for that window via
+     re-renders the chart and heading % for that window via
      renderReturnChart() in the script. */
   .ror-range{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin:14px 0 2px}
   .ror-range-btn{
@@ -111,6 +127,44 @@
   .ror-empty strong{color:var(--text);font-weight:700}
   .ror-chart{width:100%;height:auto;display:block;margin-top:6px}
   .ror-chart text{font-family:inherit}
+  /* Chart hover / tap tooltip (Jeff, Dec 23, 2026): hovering,
+     tapping, or dragging in the chart snaps to the nearest date
+     point and shows every visible line's % there (account blue
+     line e.g. +0.39% at Dec 22, 2026, plus each enabled index),
+     with a vertical guide line and a dot on each line. The
+     tooltip is positioned by renderReturnChart() inside this
+     relative wrapper and clamped so it always fits phone width.
+     touch-action:pan-y lets a horizontal drag scrub the chart
+     while vertical page scrolling still works. */
+  .ror-hover-hint{margin:8px 0 0;color:var(--muted);font-size:12.5px;line-height:1.5}
+  .ror-chart-wrap{position:relative;touch-action:pan-y;cursor:crosshair;outline:none}
+  .ror-chart-wrap:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:8px}
+  .ror-tip{
+    position:absolute;z-index:20;top:8px;left:8px;
+    width:max-content;max-width:calc(100% - 8px);min-width:196px;
+    background:rgba(35,45,71,.97);border:1px solid var(--border);
+    border-radius:12px;padding:10px 12px;
+    box-shadow:0 16px 40px rgba(0,0,0,.5);
+    pointer-events:none;
+    opacity:0;visibility:hidden;transition:opacity .12s ease,visibility .12s;
+  }
+  .ror-tip.show{opacity:1;visibility:visible}
+  .ror-tip-date{font-size:13px;font-weight:800;color:#fff;line-height:1.3;margin-bottom:7px;white-space:nowrap}
+  .ror-tip-row{
+    display:flex;align-items:center;gap:8px;
+    font-size:13px;line-height:1.45;color:var(--text-2);white-space:nowrap;
+  }
+  .ror-tip-row .dot-swatch{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+  .ror-tip-row .ror-tip-name{flex:1 1 auto}
+  .ror-tip-row .ror-tip-val{font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
+  /* Tooltip value sign colors (Jeff, Dec 23, 2026): a negative %
+     (e.g. "DJIA -0.04%") is red; otherwise -- positive or zero --
+     it is green. Only the % value changes color; the dot keeps
+     the line's own color and the label stays neutral. A missing
+     value (em dash, no class) stays white. */
+  .ror-tip-row .ror-tip-val.pos{color:var(--green-bright)}
+  .ror-tip-row .ror-tip-val.neg{color:var(--red-bright)}
+  .ror-tip-row.account .ror-tip-name{color:#fff;font-weight:700}
   .ror-index-label{margin:10px 0 8px;color:var(--muted-2);font-size:14px}
   .ror-chips{display:flex;flex-wrap:wrap;gap:8px}
   .ror-chip{
@@ -124,9 +178,6 @@
   .ror-chip[aria-pressed="false"]{opacity:.45}
   .ror-chip[aria-pressed="false"] .dot-swatch{background:transparent !important;box-shadow:inset 0 0 0 2px var(--muted)}
   .ror-chip:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-  .ror-note{margin:12px 0 0;color:var(--muted);font-size:12.5px;line-height:1.6}
-  .ror-note a{color:var(--blue);text-decoration:none;font-weight:600}
-  .ror-note a:hover{text-decoration:underline}
   @media (max-width:560px){ .ror h2{font-size:22px} .ror{padding:20px 16px 4px} }
   /* Daily Watchlist */
   .watchlist{padding:26px 16px 4px}
@@ -167,6 +218,15 @@
   .wl-tip-wrap.open .wl-tip{
     opacity:1;visibility:visible;transform:none;pointer-events:auto;
   }
+  /* Explicit close (tap heading again / tap elsewhere / Escape)
+     wins over hover and focus-within, so the tooltip does not
+     stay up covering the controls below it. The script removes
+     .closed on mouseleave and on the heading button's next
+     focus, so hover/focus show it again afterwards. */
+  .wl-tip-wrap.closed .wl-tip{
+    opacity:0;visibility:hidden;transform:translateY(-4px);
+    pointer-events:none;
+  }
   /* Order-reason hoverover: each order's reason sentence (e.g. NU:
      "Reclaimed its 50-day SMA ($12.89) and was up on the day.")
      lives in a tooltip behind a small ⓘ marker in its row instead
@@ -183,6 +243,22 @@
   }
   .reason-btn:hover{color:#fff}
   .reason-btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  /* Assets ticker hoverover (Jeff, Dec 23, 2026): Stop/Target is
+     no longer a column in Currently Holding -- hovering, tapping,
+     or focusing the ticker (NU / OWL / BTG) shows
+     "Stop $12.20 / Target $14.02" in the shared tooltip, stop red,
+     target green. The dotted underline marks the ticker as
+     hoverable/tappable. Assets only; Orders keeps its column. */
+  .ticker-btn{
+    background:none;border:0;padding:2px 0;margin:0;color:inherit;
+    font:inherit;letter-spacing:inherit;cursor:pointer;text-align:left;
+    text-decoration:underline dotted rgba(255,255,255,.45);
+    text-underline-offset:4px;min-height:28px;
+  }
+  .ticker-btn:hover{color:#fff;text-decoration-color:#fff}
+  .ticker-btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
+  .reason-tip .stop{color:var(--red-bright);font-weight:700;white-space:nowrap}
+  .reason-tip .target{color:var(--green-bright);font-weight:700;white-space:nowrap}
   .reason-tip{
     position:fixed;z-index:60;
     background:var(--panel-2);border:1px solid var(--border);border-radius:12px;
@@ -306,7 +382,10 @@
   @media (max-width:560px){
     .paper h2{font-size:22px}
     .pt-table thead{display:none}
-    .pt-table,.pt-table tbody,.pt-table tr,.pt-table td{display:block}
+    /* tfoot included so the Assets footer rows (Positions total /
+       Cash / Account total) span the full card width and their
+       Market value / % cells align with the holdings above. */
+    .pt-table,.pt-table tbody,.pt-table tfoot,.pt-table tr,.pt-table td{display:block}
     .pt-table tr{
       display:grid;grid-template-columns:repeat(3,1fr);gap:10px 12px;
       padding:14px 0;border-bottom:1px solid var(--nav-border);
@@ -481,91 +560,173 @@
     .order-table td.stop-target{order:7}
     .order-table td.reason{order:8;grid-column:span 3;min-width:0;font-size:13px}
   }
-  /* View switching: each top tab / bottom-nav item shows only its own
-     section. Elements declare the views they belong to with
+  /* View switching: each top tab shows only its own section.
+     Elements declare the views they belong to with
      data-views="performance orders ..." and setView() in the script
-     hides everything not in the current view. Performance (and the
-     bottom Home button) is the full dashboard, exactly as before. */
+     hides everything not in the current view. Performance is the
+     full dashboard. (Bottom icon bar removed Dec 23, 2026 —
+     Jeff: "Dump the bottom 5 useless icons"; top tabs are the
+     only navigation.) */
   [hidden]{display:none !important}
-  .view-back{padding:14px 16px 0}
-  .view-back button{
-    background:var(--panel);border:1px solid var(--border);color:var(--text);
-    border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600;cursor:pointer;
+  /* No back button (Jeff, Dec 23, 2026): the top tabs are the
+     only navigation. */
+  /* Assets view: Account Total on top, then Currently Holding */
+  .holdings{padding:26px 16px 4px}
+  /* Account Total hero (Jeff, Dec 23, 2026): the first thing in
+     Assets, above the Currently Holding table --
+     "Account Total $100,394.50 (+0.39%)". The % is the total
+     return vs the $100,000 start (100,394.50 / 100,000 - 1 =
+     +0.3945%, shown +0.39%), green when positive, red when
+     negative -- same sign coloring as Profit/Loss and the chart
+     hover values. Label sits above the figure so the dollar
+     amount and % always share one line at phone width. Values
+     are rendered by renderPaperTrades() from the same
+     accountValue as the table footer, so top and bottom can
+     never disagree. */
+  .account-total-top{
+    margin:0 4px 22px;padding-bottom:18px;
+    border-bottom:1px solid var(--nav-border);
   }
-  .view-back button:hover{border-color:var(--blue)}
-  .nav-item.active{color:#fff}
-  .nav-item.active svg{stroke:#fff}
-  /* Assets view: Currently Holding only */
-  .holdings,.simple-view{padding:26px 16px 4px}
-  .holdings h2,.simple-view h2{font-size:24px;line-height:1.15;font-weight:800;margin:0;letter-spacing:.1px}
+  .account-total-top .label{font-size:17px;color:var(--text-2);font-weight:400;margin-bottom:6px}
+  .account-total-top .value{
+    font-size:30px;font-weight:800;color:#fff;line-height:1.15;
+    letter-spacing:.1px;font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  .account-total-top .value .pct{font-size:19px;font-weight:700;white-space:nowrap}
+  .account-total-top .value .pct.pos{color:var(--green-bright)}
+  .account-total-top .value .pct.neg{color:var(--red-bright)}
+  .holdings h2{font-size:24px;line-height:1.15;font-weight:800;margin:0;letter-spacing:.1px}
+  /* No caption under Currently Holding (Jeff, Dec 23, 2026):
+     heading sits directly above the table with a clean gap. */
+  .holdings .paper-head{margin-bottom:14px}
   .holdings-meta{margin:0 4px 14px;color:var(--muted-2);font-size:13.5px;line-height:1.55}
   .holdings-meta strong{color:var(--text-2);font-weight:600}
   .holdings-table{table-layout:fixed}
-  .holdings-table th{font-size:10px;letter-spacing:.2px;padding:12px 3px 10px;white-space:normal;line-height:1.35;vertical-align:bottom}
-  .holdings-table th:nth-child(1){width:12%}
+  .holdings-table th{font-size:10px;letter-spacing:.2px;padding:12px 2px 10px;white-space:normal;line-height:1.35;vertical-align:bottom}
+  /* Seven columns incl. "%" (Jeff, Dec 23, 2026): each holding's
+     market value as a percent of the total account — an
+     allocation share, so neutral color, never red/green.
+     "Base Cost" (Jeff, Dec 23, 2026) replaced the per-share
+     Buy price column: it is Shares x Buy Price in total dollars
+     (e.g. NU 1,500 x $12.98 = $19,470.00), so its column is
+     wider than the old Buy price column. The per-share buy
+     price itself still shows in Orders / Filled Price.
+     Stop/Target is not a column; it is the ticker hoverover.
+     Two-line headers (Jeff, Dec 23, 2026): "Base / Cost" and
+     "Market / Value" stack on two lines (explicit <br> in the
+     header markup) so those two columns can be narrowed from
+     17% to 14% each, freeing space for a new column later.
+     Their dollar values (e.g. $19,645.50) still fit unclipped
+     at 14% of the ~500px table; the freed 6% is spread over
+     the other columns for now. */
+  .holdings-table th:nth-child(1){width:13%}
   .holdings-table th:nth-child(2){width:11%}
-  .holdings-table th:nth-child(3){width:13%}
+  .holdings-table th:nth-child(3){width:14%}
   .holdings-table th:nth-child(4){width:15%}
-  .holdings-table th:nth-child(5){width:17%}
-  .holdings-table th:nth-child(6){width:15%}
-  .holdings-table th:nth-child(7){width:17%}
-  .holdings-table td{font-size:12.5px;vertical-align:top;padding:11px 3px}
+  .holdings-table th:nth-child(5){width:14%}
+  .holdings-table th:nth-child(6){width:18%}
+  .holdings-table th:nth-child(7){width:15%}
+  .holdings-table td{font-size:12px;vertical-align:top;padding:11px 2px}
+  /* Shares nudged 10px left (Jeff, Dec 23, 2026): the Shares
+     header/values sat too close to Base Cost. Shares is
+     right-aligned, so 10px more right padding (2px -> 12px) on
+     its header and cells moves the content exactly 10px left
+     without changing any column width. The phone card layout
+     below left-aligns Shares, so there it gets a matching
+     10px left shift instead. */
+  .holdings-table th:nth-child(2),
+  .holdings-table td.shares{padding-right:12px}
+  /* The extra padding narrows the Shares header's usable width
+     enough to wrap "SHARES" as "SHARE / S"; keep it on one line
+     (it extends left into the gap after Ticker, right edge and
+     the 10px shift unchanged). */
+  .holdings-table th:nth-child(2){white-space:nowrap}
+  /* Non-ticker values 5px lower (Jeff, Dec 23, 2026): Shares,
+     Base Cost, Current Price, Market Value, Unrealized P&L and
+     % sat higher than the ticker, whose hoverover button
+     (min-height:28px) pushes its text down in the row. 5px more
+     top padding (11px -> 16px) on every non-ticker body cell
+     lines the values up with the ticker; the ticker cell still
+     sets the row height, so rows do not grow. Footer rows are
+     excluded -- Positions total / Cash / Account total have no
+     button, so their labels and values already align. The phone
+     card layout below applies the same 5px shift by transform. */
+  .holdings-table tbody td:not(.ticker){padding-top:16px}
   .holdings-table td.ticker{font-size:14px}
   .holdings-table td.market{color:#fff;font-weight:700}
-  .holdings-table td.stop-target{white-space:normal;line-height:1.45}
-  .holdings-table tfoot td{border-top:1px solid var(--border);border-bottom:0;color:#fff;font-weight:700}
+  .holdings-table td.pct-of-account{color:var(--text);font-weight:600}
+  /* Unrealized P&L % (Jeff, Dec 23, 2026): each P&L dollar figure
+     also shows its % vs Base Cost, e.g. "+$210.00" with
+     "(+1.08%)" under it. Second line, slightly smaller, so the
+     column keeps its width at phone and desktop sizes; color is
+     inherited from the cell, so it is green/red with the dollars.
+     This is separate from the "%" column, which stays % of the
+     total account. */
+  .holdings-table td.pnl .pnl-pct{
+    display:block;font-size:11px;font-weight:700;line-height:1.35;
+    margin-top:2px;white-space:nowrap;
+  }
+  /* Footer rows (Jeff, Dec 23, 2026): Positions total, then Cash
+     on the next line, then Account total -- all inside the same
+     table so each row's % of total account aligns in the %
+     column (58.76% / 41.24% / 100.00%). No separate cash/total
+     cards below the table. Cash has no P&L (em dash). */
+  .holdings-table tfoot td{border-bottom:0;color:#fff;font-weight:700}
+  .holdings-table tfoot tr.positions-total td{border-top:1px solid var(--border)}
+  .holdings-table tfoot tr.cash-row td{border-top:1px solid var(--nav-border);font-weight:600}
+  .holdings-table tfoot tr.account-total td{border-top:1px solid var(--border);font-weight:800}
   .holdings-table tfoot td.total-label{text-align:left;color:var(--text-2)}
+  .holdings-table tfoot tr.cash-row td.total-label{color:#fff}
   .pt-table td.no-label::before{content:none}
-  .holdings-summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
-  /* Menu view */
-  .simple-view .empty-card{
-    margin:16px 0 0;color:var(--muted-2);font-size:14px;line-height:1.6;
-    background:var(--panel);border:1px solid var(--nav-border);border-radius:12px;padding:16px;
-  }
-  .menu-list{display:grid;gap:8px;margin-top:16px}
-  .menu-list button{
-    text-align:left;background:var(--panel);border:1px solid var(--nav-border);
-    border-radius:12px;padding:14px 16px;color:#fff;font-size:16px;font-weight:700;cursor:pointer;
-  }
-  .menu-list button span{display:block;font-size:13px;font-weight:400;color:var(--muted-2);margin-top:3px}
   /* Orders view: Order History is the whole page, so its heading
      takes the section-heading size. */
   body[data-view="orders"] .paper{padding-top:20px}
   body[data-view="orders"] .order-block h3{font-size:24px;color:#fff;margin-top:0}
   @media (max-width:560px){
-    .holdings h2,.simple-view h2{font-size:22px}
+    .holdings h2{font-size:22px}
     body[data-view="orders"] .order-block h3{font-size:22px}
+    /* Same 5px-lower shift as the desktop table (Jeff, Dec 23,
+       2026), by transform so the card's grid rows and gaps keep
+       their size: each non-ticker cell (label + value) moves
+       exactly 5px down. Padding-top resets the desktop 16px
+       (the card layout uses padding:0). Shares keeps its 10px
+       left shift, combined into one transform below. */
+    .holdings-table tbody td:not(.ticker){padding-top:0;transform:translateY(5px)}
     .holdings-table td.ticker{order:1;align-self:center}
     .holdings-table td.market{order:2;grid-column:span 2;text-align:right;align-self:center;font-size:15px}
     .holdings-table td.market::before{text-align:right}
-    .holdings-table td.shares{order:3}
-    .holdings-table td.buy{order:4}
+    /* Phone card: Shares is left-aligned, so padding cannot move
+       it; shift the whole cell (label + value) 10px left, matching
+       the desktop nudge away from Base Cost, and 5px down like
+       the other non-ticker cells above. The card's 14px side
+       padding keeps it clear of the card edge. The tbody in the
+       selector matches the generic shift's specificity so this
+       combined transform wins. */
+    .holdings-table tbody td.shares{order:3;transform:translate(-10px,5px)}
+    .holdings-table td.base-cost{order:4}
     .holdings-table td.close{order:5}
-    .holdings-table td.pnl{order:6;text-align:left}
+    /* Phone card labels match the desktop two-line headers
+       (Jeff, Dec 23, 2026): "Base / Cost" and "Market / Value"
+       stack on two lines instead of the single-line data-label.
+       \A is the line break; pre-line makes it render. */
+    .holdings-table td.base-cost::before{content:"Base\A Cost";white-space:pre-line}
+    .holdings-table td.market::before{content:"Market\A Value";white-space:pre-line}
+    /* Mobile card rows: Ticker + Market value / Shares, Base Cost,
+       Current Price / Unrealized P&L (wide) + % of account.
+       Stop/Target is the ticker hoverover (tap the ticker). */
+    .holdings-table td.pnl{order:6;grid-column:span 2;text-align:left}
     .holdings-table td.pnl::before{text-align:left}
-    .holdings-table td.stop-target{order:7;grid-column:span 2}
+    /* Phone card values are 14px, so the P&L % second line
+       scales up a little from its 11px table size. */
+    .holdings-table td.pnl .pnl-pct{font-size:12.5px}
+    .holdings-table td.pct-of-account{order:7;text-align:right}
+    .holdings-table td.pct-of-account::before{text-align:right}
     .holdings-table tfoot td.total-label{order:1;grid-column:span 1;align-self:center}
     .holdings-table tfoot td.market{order:2}
     .holdings-table tfoot td.pnl{order:3}
+    .holdings-table tfoot td.pct-of-account{order:4}
     .holdings-table td.footer-empty{display:none}
   }
-  /* Bottom nav */
-  .spacer{flex:1;min-height:28px}
-  .bottom-nav{
-    background:var(--bg);border-top:1px solid var(--nav-border);
-    padding:10px 8px 6px;
-  }
-  .nav-row{display:grid;grid-template-columns:1fr 1fr 1.1fr 1fr 1fr;align-items:end;text-align:center}
-  .nav-item{display:flex;flex-direction:column;align-items:center;gap:5px;color:#aeb7c9;font-size:13px;line-height:1;padding:4px 0 2px;background:none;border:0;cursor:pointer;min-height:52px;justify-content:flex-end}
-  .nav-item svg{width:27px;height:27px;stroke:#c2cadb;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-  .nav-center{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:2px;background:none;border:0;cursor:pointer;min-height:52px}
-  .center-circle{
-    width:54px;height:54px;border-radius:50%;border:1.6px solid #3a6ea8;
-    display:flex;align-items:center;justify-content:center;background:rgba(38,62,105,.18);margin-top:-14px;
-  }
-  .menu-wrap{position:relative;display:inline-flex}
-  .dot{position:absolute;right:-2px;top:-3px;width:10px;height:10px;border-radius:50%;background:#f04452;border:1.5px solid var(--bg)}
-  .home-bar{width:134px;height:5px;border-radius:99px;background:#fff;margin:10px auto 6px;opacity:.95}
   @media (max-width:420px){
     .top-tabs{gap:2px;padding-left:6px;padding-right:6px}
     .tab{font-size:10.5px}.tab.active{font-size:11.5px}
@@ -576,59 +737,50 @@
   }
 </style>
 </head>
-<body data-view="performance">
+<body data-view="assets">
 <div class="app">
   <!-- Top navigation - exactly as in screenshot -->
   <nav class="top-tabs" aria-label="Account sections">
-    <button class="tab" type="button" data-view-btn="assets">Assets</button>
-    <button class="tab active" type="button" aria-current="page" data-view-btn="performance">Performance</button>
+    <button class="tab active" type="button" aria-current="page" data-view-btn="assets">Assets</button>
+    <button class="tab" type="button" data-view-btn="performance">Performance</button>
     <button class="tab" type="button" id="ordersTab" data-view-btn="orders">Orders(3)</button>
     <button class="tab" type="button" data-view-btn="watchlist">Watchlist</button>
     <button class="tab" type="button" data-view-btn="history">History</button>
     <button class="tab" type="button" data-view-btn="strategy">Strategy</button>
   </nav>
 
-  <!-- Shown in every view except the full dashboard: the obvious
-       way back. Performance (top) and Home (bottom) do the same. -->
-  <div class="view-back" id="viewBack" hidden>
-    <button type="button" data-view-btn="performance">&larr; Back to full dashboard</button>
-  </div>
-
-  <!-- Assets view: Currently Holding first — the open positions
-       table (shares, buy price, Dec 22 close mark, market value,
-       unrealized P&L, stop/target) plus cash and the account total.
+  <!-- Assets view: Account Total on top, then Currently Holding
+       — the open positions table (shares, Base Cost = shares x
+       buy price, Current Price, market value, unrealized P&L,
+       % of account; stop/target is the ticker hoverover) plus
+       cash and the account total in its footer.
        Rendered from PAPER_TRADES in the script, so it can never
        disagree with the Paper Swing Trades section. -->
-  <section class="holdings" data-views="assets" aria-labelledby="holdingsTitle" hidden>
+  <section class="holdings" data-views="assets" aria-labelledby="holdingsTitle">
+    <!-- Account Total on top (Jeff, Dec 23, 2026): above the
+         Currently Holding table, with the signed total-return %
+         vs the $100,000 start in color -- (+0.39%) green here,
+         red if it ever goes negative. The table footer keeps its
+         Positions total / Cash / Account total rows as they are.
+         renderPaperTrades() fills these spans from the same
+         accountValue as that footer. -->
+    <div class="account-total-top">
+      <div class="label">Account Total</div>
+      <div class="value"><span id="accountTotalTopValue">$100,394.50</span> <span class="pct pos" id="accountTotalTopPct">(+0.39%)</span></div>
+    </div>
     <div class="paper-head">
       <h2 id="holdingsTitle">Currently Holding</h2>
       <span class="watchlist-date">Dec 22, 2026 close</span>
     </div>
-    <p class="holdings-meta">
-      Open paper positions marked to the <strong>Tue, Dec 22, 2026 close</strong>
-      (4:00 PM ET).
-    </p>
     <div class="day-card" id="holdingsTable"></div>
-    <div class="holdings-summary" id="holdingsSummary"></div>
-  </section>
-
-  <!-- Menu view: jump straight to any section. -->
-  <section class="simple-view" data-views="menu" aria-labelledby="menuTitle" hidden>
-    <h2 id="menuTitle">Menu</h2>
-    <div class="menu-list">
-      <button type="button" data-view-btn="performance">Performance<span>Rate of return and Profit/Loss</span></button>
-      <button type="button" data-view-btn="assets">Assets<span>Currently holding, cash, and account total</span></button>
-      <button type="button" data-view-btn="orders">Orders<span>Order history — every buy and sell</span></button>
-      <button type="button" data-view-btn="watchlist">Daily Watchlist<span>Today's screen</span></button>
-      <button type="button" data-view-btn="history">History<span>All transaction history</span></button>
-      <button type="button" data-view-btn="strategy">Strategy<span>Paper Swing Trades checks and rules</span></button>
-    </div>
   </section>
 
   <!-- Profit / Loss summary: real paper swing trial figures,
        marked to the Tue Dec 22, 2026 close. Profit = open winners
        (NU +$210.00, OWL +$304.50); Loss = open loser (BTG -$120.00).
-       Net unrealized +$394.50; realized $0. -->
+       Net unrealized +$394.50; realized $0. Percentages are of
+       the $100,000 starting account: +$514.50 = +0.51%,
+       -$120.00 = -0.12%, colored green / red by sign. -->
   <!-- Rate of return: cumulative return % of the paper account
        (Dec 21, 2026 start $100,000 = 0.00%; Dec 21 close
        $99,811.50 = -0.19%; Dec 22 close $100,394.50 = +0.39%)
@@ -639,9 +791,37 @@
        49,781.23; NASDAQ Composite 25,017.28 -> 24,745.98;
        S&P 500 7,349.16 -> 7,318.07; Russell 2000 2,695.66 ->
        2,676.87. -->
-  <section class="ror" data-views="performance" aria-labelledby="rorTitle">
-    <h2 id="rorTitle">Rate of return</h2>
-    <p class="ror-headline" id="rorHeadline"></p>
+  <div data-views="performance" hidden>
+  <div class="summary">
+    <div>
+      <div class="label">Profit</div>
+      <div class="value profit">+$514.50 <span class="pct pos">(+0.51%)</span></div>
+      <div class="sub">Open winners: NU + OWL</div>
+    </div>
+    <div>
+      <div class="label">Loss</div>
+      <div class="value loss">-$120.00 <span class="pct neg">(-0.12%)</span></div>
+      <div class="sub">Open loser: BTG</div>
+    </div>
+  </div>
+  <p class="summary-note">
+    <strong>Paper swing trial</strong> · marked to market at the
+    <strong>Tue, Dec 22, 2026 close</strong> · net unrealized
+    <strong>+$394.50</strong>, realized $0.00 · account
+    <strong>$100,394.50</strong> from a $100,000 start.
+  </p>
+  </div>
+
+  <section class="ror" data-views="performance" aria-labelledby="rorTitle" hidden>
+    <!-- Heading shows the cumulative return for the selected range
+         ("Rate of return +0.39%", green / red by sign); the full
+         sentence is the heading hoverover (hover / tap / focus,
+         ⓘ marker). Both update in renderReturnChart() when the
+         3M / 1Y / 2025 / YTD / Max range changes. -->
+    <h2 id="rorTitle" class="wl-tip-wrap">
+      <button type="button" class="wl-tip-btn" aria-describedby="rorTitleTip" aria-expanded="false">Rate of return <span class="ror-heading-value" id="rorHeadingValue">+0.39%</span> <span class="wl-tip-icon" aria-hidden="true">&#9432;</span></button>
+      <span class="wl-tip" id="rorTitleTip" role="tooltip">Your account had a cumulative rate of return of +0.39% from Dec 21, 2026 to Dec 22, 2026.</span>
+    </h2>
     <details class="ror-calc">
       <summary>How is this calculated?</summary>
       <p>
@@ -654,12 +834,14 @@
         account and each index are rebased to 0% at the first
         point inside the selected window. The account started
         Dec 21, 2026, so there is no account data before that
-        date. Tap a chip below to show or hide an index.
+        date. Hover, tap, or drag in the chart to see each
+        visible line's value at a date. Tap a chip below to show
+        or hide an index.
       </p>
     </details>
     <!-- Time-range selector: 3M / 1Y / 2025 / YTD / Max. Selecting
          a range filters and rebases the account and index lines to
-         that window and updates the headline (renderReturnChart in
+         that window and updates the heading % + hoverover (renderReturnChart in
          the script). The account started Dec 21, 2026, so ranges
          reaching back further currently show only Dec 21-22, 2026,
          and 2025 shows an empty state — no invented history. -->
@@ -671,47 +853,19 @@
       <button type="button" class="ror-range-btn" data-range="Max" aria-pressed="true">Max</button>
     </div>
     <p class="ror-range-note" id="rorRangeNote" aria-live="polite"></p>
+    <p class="ror-hover-hint" id="rorHoverHint">Hover or tap the chart to see each line&rsquo;s value at a date.</p>
     <div id="rorChart"></div>
     <p class="ror-index-label">Common indexes</p>
     <div class="ror-chips" id="rorChips"></div>
-    <p class="ror-note">
-      Index closes Dec 21 &rarr; Dec 22, 2026: DJIA 49,799.83 &rarr;
-      49,781.23; NASDAQ Composite 25,017.28 &rarr; 24,745.98;
-      S&amp;P 500 7,349.16 &rarr; 7,318.07; Russell 2000 2,695.66
-      &rarr; 2,676.87. Source:
-      <a href="https://www.barchart.com/story/news/9401730/how-major-us-stock-indexes-fared-tuesday-12-22-2026" target="_blank" rel="noopener noreferrer">AP via Barchart, Dec 22, 2026</a>.
-    </p>
   </section>
 
-  <div data-views="performance">
-  <div class="summary">
-    <div>
-      <div class="label">Profit</div>
-      <div class="value profit">+$514.50</div>
-      <div class="sub">Open winners: NU + OWL</div>
-    </div>
-    <div>
-      <div class="label">Loss</div>
-      <div class="value loss">-$120.00</div>
-      <div class="sub">Open loser: BTG</div>
-    </div>
-  </div>
-  <p class="summary-note">
-    <strong>Paper swing trial</strong> · marked to market at the
-    <strong>Tue, Dec 22, 2026 close</strong> · net unrealized
-    <strong>+$394.50</strong>, realized $0.00 · account
-    <strong>$100,394.50</strong> from a $100,000 start.
-  </p>
-  </div>
-
   <!-- Daily Watchlist: its own top Watchlist tab shows ONLY this
-       section, and the bottom Watchlists / Markets buttons show
-       it on its own. NOT in Assets (Jeff, Dec 23, 2026: keep
+       section. NOT in Assets (Jeff, Dec 23, 2026: keep
        Assets clean).
        Latest trading day only — no history (Jeff, Dec 23, 2026);
        each new day replaces the single WATCHLIST_DAYS entry in
        the script. Screening details are in the heading hoverover. -->
-  <section class="watchlist" data-views="watchlist markets" aria-labelledby="watchlistTitle" hidden>
+  <section class="watchlist" data-views="watchlist" aria-labelledby="watchlistTitle" hidden>
     <div class="watchlist-head">
       <!-- Hover / tap / focus the heading for the screening details
            (screened date, data date, passing counts, criteria) —
@@ -736,8 +890,8 @@
   <!-- Paper Swing Trades strategy/check write-ups live ONLY in the
        Strategy tab (Jeff, Dec 23, 2026: "Put that from Performance
        in a new tab called Strategy" / "Delete that from
-       Performance"). Performance is Rate of return + Profit/Loss
-       only — no check paragraphs, no intro text, no Open
+       Performance"). Performance is Profit/Loss (top) +
+       Rate of return only — no check paragraphs, no intro text, no Open
        positions, and no Order History there (Jeff, Dec 23, 2026:
        "Dump that from Performance").
        Jim decides buy/sell, Jeff audits.
@@ -805,8 +959,8 @@
     </p>
     </div>
     <!-- Open positions and the account stats grid were dumped from
-         Performance (Jeff, Dec 23, 2026): Performance is Rate of
-         return + Profit/Loss only. Open positions live in Assets
+         Performance (Jeff, Dec 23, 2026): Performance is Profit/Loss (top) +
+         Rate of return only. Open positions live in Assets
          (Currently Holding); Order History lives in Orders. -->
     <div class="order-block" data-views="orders" hidden>
     <div class="order-head">
@@ -854,43 +1008,6 @@
     <div class="day-card" id="transactionHistory"></div>
   </section>
 
-  <div class="spacer"></div>
-
-  <!-- Bottom navigation - as in screenshot -->
-  <footer class="bottom-nav">
-    <div class="nav-row">
-      <button class="nav-item" type="button" data-view-btn="watchlist">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.8 13a4.9 4.9 0 0 1 0-6.9 4.8 4.8 0 0 1 6.8 0l.4.4.4-.4a4.8 4.8 0 0 1 6.8 0 4.9 4.9 0 0 1 0 6.9L12 20.3Z"/></svg>
-        <span>Watchlists</span>
-      </button>
-      <button class="nav-item" type="button" data-view-btn="markets">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-18 12 12)"/></svg>
-        <span>Markets</span>
-      </button>
-      <button class="nav-center" type="button" aria-label="Home — full dashboard" data-view-btn="performance">
-        <span class="center-circle" aria-hidden="true">
-          <svg width="34" height="22" viewBox="0 0 34 22" fill="#7aa8ff" aria-hidden="true">
-            <circle cx="3" cy="4" r="1.1" opacity=".45"/><circle cx="8" cy="3" r="1.1" opacity=".55"/><circle cx="13" cy="2.5" r="1.1" opacity=".7"/><circle cx="18" cy="2.5" r="1.1" opacity=".7"/><circle cx="23" cy="3" r="1.1" opacity=".55"/><circle cx="28" cy="4" r="1.1" opacity=".45"/>
-            <circle cx="4" cy="9" r="1.2" opacity=".6"/><circle cx="9" cy="8" r="1.2" opacity=".75"/><circle cx="14" cy="7.5" r="1.2" opacity=".9"/><circle cx="19" cy="7.5" r="1.2" opacity=".9"/><circle cx="24" cy="8" r="1.2" opacity=".75"/><circle cx="29" cy="9" r="1.2" opacity=".6"/>
-            <circle cx="6" cy="14" r="1.3" opacity=".8"/><circle cx="11" cy="13" r="1.3"/><circle cx="16" cy="12.5" r="1.3"/><circle cx="21" cy="13" r="1.3"/><circle cx="26" cy="14" r="1.3" opacity=".8"/>
-            <circle cx="10" cy="18.5" r="1.2" opacity=".9"/><circle cx="15" cy="18" r="1.2"/><circle cx="20" cy="18" r="1.2"/><circle cx="25" cy="18.5" r="1.2" opacity=".9"/>
-          </svg>
-        </span>
-      </button>
-      <button class="nav-item" type="button" data-view-btn="strategy">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 11.2c.7 1 2 1.6 3.5 1.6s2.8-.6 3.5-1.6" stroke-width="1.5"/></svg>
-        <span>Feeds</span>
-      </button>
-      <button class="nav-item" type="button" data-view-btn="menu">
-        <span class="menu-wrap">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>
-          <span class="dot" aria-hidden="true"></span>
-        </span>
-        <span>Menu</span>
-      </button>
-    </div>
-    <div class="home-bar" aria-hidden="true"></div>
-  </footer>
 </div>
 
 <!-- Shared order-reason tooltip: filled and positioned by the script
@@ -903,42 +1020,29 @@
   // section carries data-views="<view> <view> ..." listing the views
   // it belongs to. setView() shows exactly the sections for the
   // chosen view and hides the rest:
-  //   performance  Rate of return + Profit/Loss ONLY (no check
+  //   performance  Profit/Loss (top) + Rate of return ONLY (no check
   //                write-ups, no Open positions, no Order History)
-  //                — also the bottom Home button and
-  //                "Back to full dashboard"
-  //   assets       ONLY Currently Holding + cash + account total
+  //   assets       ONLY Account Total (top) + Currently Holding
+  //                + cash + account total footer
   //                (NOT the Daily Watchlist — keep it clean)
   //   orders       ONLY the Order History table
   //   history      ONLY all transaction history (every buy/sell,
   //                chronological)
   //   watchlist  ONLY the Daily Watchlist (top Watchlist tab)
-  //   markets    ONLY the Daily Watchlist (bottom nav)
   //   strategy     ONLY the Paper Swing Trades strategy/check
   //                write-ups (heading, intro, after-close and
-  //                midday checks, rules) — also the bottom
-  //                Feeds button
-  //   menu         jump-to-section list
+  //                midday checks, rules)
   var topTabs = document.querySelectorAll('.top-tabs .tab');
-  var bottomButtons = document.querySelectorAll('.bottom-nav [data-view-btn]');
   function setView(view){
     document.body.setAttribute('data-view', view);
     document.querySelectorAll('[data-views]').forEach(function(el){
       el.hidden = el.getAttribute('data-views').split(/\s+/).indexOf(view) === -1;
     });
-    // The way back is only needed outside the full dashboard.
-    document.getElementById('viewBack').hidden = (view === 'performance');
     topTabs.forEach(function(t){
       var isActive = t.getAttribute('data-view-btn') === view;
       t.classList.toggle('active', isActive);
       if (isActive) t.setAttribute('aria-current','page');
       else t.removeAttribute('aria-current');
-    });
-    bottomButtons.forEach(function(b){
-      var isActive = b.getAttribute('data-view-btn') === view;
-      b.classList.toggle('active', isActive);
-      if (isActive) b.setAttribute('aria-current','page');
-      else b.removeAttribute('aria-current');
     });
     // Leaving the Orders view resets its Show dropdown to All, so
     // the full dashboard (where the dropdown is hidden) always
@@ -957,7 +1061,9 @@
   document.querySelectorAll('[data-view-btn]').forEach(function(b){
     b.addEventListener('click', function(){ setView(b.getAttribute('data-view-btn')); });
   });
-  setView('performance');
+  // Default view on page load: Assets (Jeff, Dec 23, 2026) --
+  // Account Total on top, then Currently Holding.
+  setView('assets');
 
   // ---- Daily Watchlist -------------------------------------------------
   // Latest trading day ONLY — no history (Jeff, Dec 23, 2026). Each
@@ -1030,29 +1136,58 @@
   // touch users can open and close it. Tapping elsewhere or pressing
   // Escape closes it.
   (function(){
-    var wrap = document.querySelector('.wl-tip-wrap');
-    var btn = wrap.querySelector('.wl-tip-btn');
-    function setOpen(open){
+    // Every heading hoverover (Daily Watchlist, Rate of return).
+    var wraps = document.querySelectorAll('.wl-tip-wrap');
+    // suppress=true is an explicit close: .closed overrides the
+    // hover / focus-within CSS (a tap leaves the heading button
+    // focused, which would otherwise keep the tooltip up over
+    // the controls below), and the button is blurred.
+    function setOpen(wrap, open, suppress){
       wrap.classList.toggle('open', open);
+      wrap.classList.toggle('closed', !!suppress && !open);
+      var btn = wrap.querySelector('.wl-tip-btn');
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (suppress && !open && wrap.contains(document.activeElement)) {
+        document.activeElement.blur();
+      }
     }
-    btn.addEventListener('click', function(){
-      setOpen(!wrap.classList.contains('open'));
+    wraps.forEach(function(wrap){
+      var btn = wrap.querySelector('.wl-tip-btn');
+      // Re-arm hover/focus display after an explicit close.
+      wrap.addEventListener('mouseleave', function(){
+        wrap.classList.remove('closed');
+      });
+      btn.addEventListener('focus', function(){
+        wrap.classList.remove('closed');
+      });
+      btn.addEventListener('click', function(){
+        var open = !wrap.classList.contains('open');
+        wraps.forEach(function(w){ if (w !== wrap) setOpen(w, false, true); });
+        setOpen(wrap, open, !open);
+      });
     });
     document.addEventListener('click', function(e){
-      if (!wrap.contains(e.target)) setOpen(false);
+      wraps.forEach(function(wrap){
+        if (!wrap.contains(e.target) &&
+            (wrap.classList.contains('open') ||
+             wrap.contains(document.activeElement))) {
+          setOpen(wrap, false, true);
+        }
+      });
     });
     document.addEventListener('keydown', function(e){
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') {
+        wraps.forEach(function(w){ setOpen(w, false, true); });
+      }
     });
   })();
 
   // ---- Rate of return ---------------------------------------------------
   // Cumulative return % of the paper account, broker-style, at the
   // top of Performance (Jeff, Dec 23, 2026). RETURN_POINTS is the
-  // single source for the headline, the account line, and its
+  // single source for the heading %, the account line, and its
   // labels: append one entry per future check (label, account
-  // value) and the chart, headline, and axis recompute. Return %
+  // value) and the chart, heading %, and axis recompute. Return %
   // is value / starting capital - 1; there are no deposits or
   // withdrawals to adjust for.
   //   Dec 21, 2026 start  $100,000.00  =  0.00%
@@ -1066,7 +1201,7 @@
   var RETURN_START_CAPITAL = 100000;
   // Each point carries its ISO date so the time-range selector can
   // filter by window; label is the short axis label, dateLabel the
-  // full date used in the headline.
+  // full date used in the heading hoverover.
   var RETURN_POINTS = [
     { date: "2026-12-21", label: "Dec 21 start", dateLabel: "Dec 21, 2026", value: 100000 },
     { date: "2026-12-21", label: "Dec 21 close", dateLabel: "Dec 21, 2026", value: 99811.50 },
@@ -1148,13 +1283,19 @@
     // Empty window (2025 today): no line, no invented history --
     // say plainly that the account had not started yet.
     if (points.length === 0) {
-      document.getElementById('rorHeadline').innerHTML =
+      // No return for this range: heading shows an em dash and the
+      // hoverover says why, instead of a made-up %.
+      var emptyValue = document.getElementById('rorHeadingValue');
+      emptyValue.textContent = '\u2014';
+      emptyValue.className = 'ror-heading-value none';
+      document.getElementById('rorTitleTip').textContent =
         'Your account had no data in ' + selectedRange +
         ' \u2014 it started ' + accountStartLabel + '.';
       document.getElementById('rorRangeNote').textContent =
         selectedRange + ' window: ' + windowLabel +
         '. Account started ' + accountStartLabel +
         ', so there is no account data in this range.';
+      document.getElementById('rorHoverHint').hidden = true;
       document.getElementById('rorChart').innerHTML =
         '<div class="ror-empty"><strong>No account data in ' +
         selectedRange + '.</strong><br>Account started ' +
@@ -1184,10 +1325,18 @@
       });
     });
 
-    // Headline from the first and last points actually in the
-    // window (never claiming dates the account did not exist).
+    // Heading % + hoverover sentence from the first and last
+    // points actually in the window (never claiming dates the
+    // account did not exist), e.g. heading "Rate of return
+    // +0.39%" (green; red if negative) and hoverover "Your
+    // account had a cumulative rate of return of +0.39% from
+    // Dec 21, 2026 to Dec 22, 2026."
     var lastPct = accountPct[accountPct.length - 1];
-    document.getElementById('rorHeadline').innerHTML =
+    var headingValue = document.getElementById('rorHeadingValue');
+    headingValue.textContent = fmtPct(lastPct);
+    headingValue.className =
+      'ror-heading-value' + (lastPct < 0 ? ' neg' : '');
+    document.getElementById('rorTitleTip').innerHTML =
       'Your account had a cumulative rate of return of ' +
       '<span class="ror-value' + (lastPct < 0 ? ' neg' : '') + '">' +
       fmtPct(lastPct) + '</span> from ' + points[0].dateLabel +
@@ -1281,8 +1430,158 @@
     // "Your account" label by the last point.
     svg += '<text x="' + (xAt(n - 1) - 4) + '" y="' + (yAt(lastPct) + 30) + '" font-size="12.5" ' +
       'font-weight="700" fill="#7db8ff" text-anchor="end">Your account</text>';
+    // Hover guide (Jeff, Dec 23, 2026): transparent overlay catches
+    // pointer movement anywhere in the chart; the guide group --
+    // vertical line plus a dot on the account line and on each
+    // visible index line -- snaps to the nearest date point and
+    // the HTML tooltip beside it lists every visible line's exact
+    // % at that date (blue account line e.g. +0.39% on Dec 22,
+    // 2026; DJIA -0.04%, NASDAQ -1.08%, S&P 500 -0.42%, Russell
+    // 2000 -0.70%). Hidden until the user hovers / taps / drags.
+    svg += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="transparent"/>';
+    svg += '<g class="ror-guide" visibility="hidden" pointer-events="none">' +
+      '<line class="ror-guide-line" y1="' + top + '" y2="' + (top + plotH) + '" ' +
+      'stroke="rgba(255,255,255,.65)" stroke-width="1" stroke-dasharray="3 3"/>';
+    INDEX_SERIES.forEach(function(series){
+      if (!indexVisible[series.id]) return;
+      svg += '<circle class="ror-guide-dot" data-guide-dot="' + series.id + '" r="5" ' +
+        'fill="' + series.color + '" stroke="#0a1120" stroke-width="2"/>';
+    });
+    svg += '<circle class="ror-guide-dot" data-guide-dot="account" r="5.5" ' +
+      'fill="#3f8cff" stroke="#0a1120" stroke-width="2"/></g>';
     svg += '</svg>';
-    document.getElementById('rorChart').innerHTML = svg;
+    document.getElementById('rorHoverHint').hidden = false;
+    document.getElementById('rorChart').innerHTML =
+      '<div class="ror-chart-wrap" tabindex="0" ' +
+      'aria-label="Rate of return chart. Hover, tap, drag, or use the arrow keys to see each line value at a date.">' +
+      svg + '<div class="ror-tip" role="tooltip"></div></div>';
+
+    // Wire hover / tap / drag / keyboard for this render. Values
+    // come straight from accountPct / indexPct above, so the
+    // tooltip always respects the selected time range and the
+    // index chips exactly as drawn; a missing index close (the
+    // Dec 21 start point) shows an em dash, never an invented %.
+    (function wireChartHover(){
+      var wrap = document.querySelector('#rorChart .ror-chart-wrap');
+      var chartSvg = wrap.querySelector('.ror-chart');
+      var tip = wrap.querySelector('.ror-tip');
+      var guide = wrap.querySelector('.ror-guide');
+      var guideLine = wrap.querySelector('.ror-guide-line');
+      var activeIndex = -1;
+      function showPoint(i){
+        activeIndex = i;
+        var x = xAt(i);
+        guide.setAttribute('visibility', 'visible');
+        guideLine.setAttribute('x1', x);
+        guideLine.setAttribute('x2', x);
+        wrap.querySelectorAll('[data-guide-dot]').forEach(function(dot){
+          var id = dot.getAttribute('data-guide-dot');
+          var v = null;
+          if (id === 'account') {
+            v = accountPct[i];
+          } else {
+            INDEX_SERIES.forEach(function(series, si){
+              if (series.id === id) v = indexPct[si][i];
+            });
+          }
+          if (v === null) {
+            dot.setAttribute('visibility', 'hidden');
+          } else {
+            dot.setAttribute('visibility', 'visible');
+            dot.setAttribute('cx', x);
+            dot.setAttribute('cy', yAt(v));
+          }
+        });
+        // Date header, e.g. "Dec 22, 2026 · close".
+        var suffix = points[i].label.split(' ').pop();
+        var header = points[i].dateLabel +
+          ((suffix === 'start' || suffix === 'close') ? ' \u00b7 ' + suffix : '');
+        // Value sign colors (Jeff, Dec 23, 2026): negative % red,
+        // otherwise (positive or zero) green -- for the account
+        // and every index alike, e.g. "Your account +0.39%" green
+        // and "DJIA -0.04%" red at Dec 22, 2026. The dot keeps the
+        // line's own color; a missing index value (em dash) gets
+        // no sign class and stays white.
+        function valClass(v){
+          return v === null ? '' : (v < 0 ? ' neg' : ' pos');
+        }
+        var rows = '<div class="ror-tip-date">' + header + '</div>' +
+          '<div class="ror-tip-row account">' +
+          '<span class="dot-swatch" style="background:#3f8cff"></span>' +
+          '<span class="ror-tip-name">Your account</span>' +
+          '<span class="ror-tip-val' + valClass(accountPct[i]) + '">' +
+          fmtPct(accountPct[i]) + '</span></div>';
+        INDEX_SERIES.forEach(function(series, si){
+          if (!indexVisible[series.id]) return;
+          var v = indexPct[si][i];
+          rows += '<div class="ror-tip-row">' +
+            '<span class="dot-swatch" style="background:' + series.color + '"></span>' +
+            '<span class="ror-tip-name">' + series.name + '</span>' +
+            '<span class="ror-tip-val' + valClass(v) + '">' +
+            (v === null ? '\u2014' : fmtPct(v)) + '</span></div>';
+        });
+        tip.innerHTML = rows;
+        tip.classList.add('show');
+        // Place the tooltip beside the guide line, clamped inside
+        // the chart so it fits at phone width.
+        var wrapW = wrap.clientWidth;
+        var tipW = tip.offsetWidth;
+        var xPx = x / W * wrapW;
+        var leftPx = xPx < wrapW / 2 ? xPx + 14 : xPx - tipW - 14;
+        leftPx = Math.max(4, Math.min(leftPx, wrapW - tipW - 4));
+        tip.style.left = leftPx + 'px';
+      }
+      function hidePoint(){
+        activeIndex = -1;
+        guide.setAttribute('visibility', 'hidden');
+        tip.classList.remove('show');
+      }
+      function showAtClientX(clientX){
+        var rect = chartSvg.getBoundingClientRect();
+        if (!rect.width) return;
+        var xSvg = (clientX - rect.left) / rect.width * W;
+        var nearest = 0, best = Infinity;
+        points.forEach(function(pt, i){
+          var d = Math.abs(xAt(i) - xSvg);
+          if (d < best) { best = d; nearest = i; }
+        });
+        showPoint(nearest);
+      }
+      // Mouse hover and touch tap / drag share Pointer Events.
+      wrap.addEventListener('pointermove', function(e){ showAtClientX(e.clientX); });
+      wrap.addEventListener('pointerdown', function(e){ showAtClientX(e.clientX); });
+      wrap.addEventListener('pointerleave', function(e){
+        if (e.pointerType === 'mouse') hidePoint();
+      });
+      wrap.addEventListener('pointercancel', hidePoint);
+      // A tap elsewhere dismisses a touch tooltip; stale handlers
+      // from earlier renders remove themselves.
+      document.addEventListener('pointerdown', function onDocDown(e){
+        if (!wrap.isConnected) {
+          document.removeEventListener('pointerdown', onDocDown);
+          return;
+        }
+        if (!wrap.contains(e.target)) hidePoint();
+      });
+      // Keyboard: keyboard focus shows the latest point, arrows
+      // move between dates, Escape / blur hides. Pointer focus
+      // (tap / click) must not override the tapped point, so only
+      // :focus-visible (keyboard) focus auto-shows.
+      wrap.addEventListener('focus', function(){
+        if (wrap.matches(':focus-visible')) showPoint(n - 1);
+      });
+      wrap.addEventListener('blur', hidePoint);
+      wrap.addEventListener('keydown', function(e){
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          var next = activeIndex < 0 ? n - 1 :
+            activeIndex + (e.key === 'ArrowRight' ? 1 : -1);
+          showPoint(Math.max(0, Math.min(n - 1, next)));
+        } else if (e.key === 'Escape') {
+          hidePoint();
+        }
+      });
+    })();
 
     renderReturnChips(lastPct, indexPct.map(function(pcts){
       var known = pcts.filter(function(v){ return v !== null; });
@@ -1317,7 +1616,7 @@
     });
   }
 
-  // Clicking a range selects it and re-renders chart + headline.
+  // Clicking a range selects it and re-renders chart + heading %.
   document.querySelectorAll('[data-range]').forEach(function(btn){
     btn.addEventListener('click', function(){
       selectedRange = btn.getAttribute('data-range');
@@ -1396,6 +1695,20 @@
     if (Math.round(v * 100) === 0) return "zero";
     return v > 0 ? "pos" : "neg";
   }
+  // Unrealized P&L % vs Base Cost (Jeff, Dec 23, 2026): the
+  // percentage shown under each Assets P&L dollar figure, e.g.
+  // NU +$210.00 on a $19,470.00 base = (+1.08%); OWL +$304.50 /
+  // $19,645.50 = (+1.55%); BTG -$120.00 / $19,480.00 = (-0.62%);
+  // positions total +$394.50 / $58,595.50 invested = (+0.67%).
+  // Signed like the dollars; rounding is checked first so a tiny
+  // loss never displays as (-0.00%). No base cost, no percentage.
+  function fmtPnlPct(pnl, baseCost){
+    if (!baseCost) return "";
+    var rounded = Math.round(pnl / baseCost * 100 * 100) / 100;
+    var sign = rounded > 0 ? "+" : (rounded < 0 ? "-" : "");
+    return '<span class="pnl-pct">(' + sign +
+      Math.abs(rounded).toFixed(2) + '%)</span>';
+  }
 
   // Order-reason hoverover marker (Jeff, Dec 23, 2026): the reason
   // sentence for an order — e.g. NU: "Reclaimed its 50-day SMA
@@ -1439,58 +1752,124 @@
     });
     var cash = PAPER_TRADES.capital - invested + realized;
     var accountValue = PAPER_TRADES.capital + realized + unrealized;
-    function pct(v){ return (v / PAPER_TRADES.capital * 100).toFixed(1) + "% of capital"; }
-    function stat(label, value, sub, cls){
-      return '<div class="paper-stat"><div class="label">' + label + '</div>' +
-        '<div class="value' + (cls ? " " + cls : "") + '">' + value + '</div>' +
-        '<div class="sub">' + sub + '</div></div>';
+    // "%" in Assets (Jeff, Dec 23, 2026) is percent of the TOTAL
+    // account (positions + cash, $100,394.50 at the Dec 22 close),
+    // not P&L % and not % of starting capital.
+    function pctOfAccount(v){
+      return accountValue ? (v / accountValue * 100).toFixed(2) + "%" : "—";
+    }
+    // Account Total on top of Assets (Jeff, Dec 23, 2026):
+    // "Account Total $100,394.50 (+0.39%)" above the Currently
+    // Holding table. This % is different from the table's "%"
+    // column: it is the total return vs the $100,000 starting
+    // capital -- accountValue / capital - 1 (Dec 22 close:
+    // 100,394.50 / 100,000 - 1 = +0.3945%, shown +0.39%).
+    // Signed and colored by sign: positive (or zero) green,
+    // negative red, so a future losing mark flips to e.g.
+    // (-1.23%) in red with no other change. Rounding is checked
+    // first so a tiny negative never displays as (-0.00%).
+    var accountReturnPct = PAPER_TRADES.capital ?
+      (accountValue / PAPER_TRADES.capital - 1) * 100 : 0;
+    var accountReturnRounded = Math.round(accountReturnPct * 100) / 100;
+    var accountTotalTopValue = document.getElementById('accountTotalTopValue');
+    var accountTotalTopPct = document.getElementById('accountTotalTopPct');
+    if (accountTotalTopValue) accountTotalTopValue.textContent = fmtUSD(accountValue);
+    if (accountTotalTopPct) {
+      accountTotalTopPct.textContent = '(' +
+        (accountReturnRounded < 0 ? '-' : '+') +
+        Math.abs(accountReturnRounded).toFixed(2) + '%)';
+      accountTotalTopPct.className = 'pct ' +
+        (accountReturnRounded < 0 ? 'neg' : 'pos');
     }
     // The account stats grid and Open positions table were dumped
-    // from Performance (Jeff, Dec 23, 2026) — Performance is Rate
-    // of return + Profit/Loss only. The same numbers live in
+    // from Performance (Jeff, Dec 23, 2026) — Performance is
+    // Profit/Loss (top) + Rate of return only. The same numbers live in
     // Assets (Currently Holding + cash + account total below) and
     // in the Profit/Loss note, so nothing is lost.
     // Assets view ("Currently Holding"): the same open positions,
-    // with each position's market value (shares x Dec 22 close),
-    // then cash and the account total. Nothing else is in that view.
-    // Check: NU 1,500 x $13.12 = $19,680.00; OWL 2,100 x $9.50 =
-    // $19,950.00; BTG 4,000 x $4.84 = $19,360.00; positions total
-    // $58,990.00 + cash $41,404.50 = account $100,394.50.
+    // with "Base Cost" = shares x buy price in total dollars
+    // (Jeff, Dec 23, 2026 — replacing the per-share Buy price
+    // column; the buy price itself still shows in Orders /
+    // Filled Price), each position's market value (shares x
+    // Dec 22 close), and "%" = market value as a percent of the
+    // total account, next to Unrealized P&L, then cash and the
+    // account total. Nothing else is in that view.
+    // Check Base Cost: NU 1,500 x $12.98 = $19,470.00;
+    // OWL 2,100 x $9.355 = $19,645.50; BTG 4,000 x $4.87 =
+    // $19,480.00 (sum $58,595.50 invested).
+    // Headers "Base / Cost" and "Market / Value" are two lines
+    // (Jeff, Dec 23, 2026) so those columns are narrower (14%
+    // each in the CSS) and leave room for a new column; the
+    // values themselves are unchanged.
+    // Check market value: NU 1,500 x $13.12 = $19,680.00 (19.60%
+    // of account); OWL 2,100 x $9.50 = $19,950.00 (19.87%);
+    // BTG 4,000 x $4.84 = $19,360.00 (19.28%); positions total
+    // $58,990.00 (58.76%) + cash $41,404.50 (41.24%) = account
+    // $100,394.50 (100.00%).
+    // Unrealized P&L also shows its % vs Base Cost on a second
+    // line (Jeff, Dec 23, 2026, fmtPnlPct above): NU +$210.00
+    // (+1.08%), OWL +$304.50 (+1.55%), BTG -$120.00 (-0.62%),
+    // positions total +$394.50 (+0.67% on $58,595.50 invested).
+    // The "%" column stays % of total account, separate.
     var positionsValue = 0;
     var holdingsHtml = '<table class="pt-table holdings-table"><caption>Currently holding, marked to the Tue Dec 22, 2026 close</caption>' +
       '<thead><tr><th scope="col">Ticker</th><th scope="col">Shares</th>' +
-      '<th scope="col">Buy price</th><th scope="col">Dec 22 Close</th>' +
-      '<th scope="col">Market value</th><th scope="col">Unrealized P&amp;L</th>' +
-      '<th scope="col">Stop / Target</th></tr></thead><tbody>';
+      '<th scope="col">Base<br>Cost</th><th scope="col">Current Price</th>' +
+      '<th scope="col">Market<br>Value</th><th scope="col">Unrealized P&amp;L</th>' +
+      '<th scope="col" title="Percent of total account">%</th></tr></thead><tbody>';
     if (!PAPER_TRADES.open.length) {
       holdingsHtml += '<tr><td class="empty-note" colspan="7">No open positions right now — the account is all cash.</td></tr>';
     }
     PAPER_TRADES.open.forEach(function(p){
       var mark = (typeof p.markPrice === "number") ? p.markPrice : p.buyPrice;
       var marketValue = p.shares * mark;
+      var baseCost = p.shares * p.buyPrice;
       var pnl = p.shares * (mark - p.buyPrice);
       positionsValue += marketValue;
+      // Stop/Target lives in the ticker hoverover, not a column
+      // (Jeff, Dec 23, 2026): hover / tap / focus the ticker to
+      // see "Stop $12.20 / Target $14.02" (stop red, target
+      // green) in the shared tooltip wired up below.
+      var stopTargetTip = 'Stop <span class="stop">' + fmtPrice(p.stop) +
+        '</span> / Target <span class="target">' + fmtPrice(p.target) + '</span>';
+      var stopTargetLabel = p.ticker + ': Stop ' + fmtPrice(p.stop) +
+        ', Target ' + fmtPrice(p.target);
       holdingsHtml += '<tr>' +
-        '<td class="ticker">' + p.ticker + '</td>' +
+        '<td class="ticker"><button type="button" class="ticker-btn" data-tip-html="' +
+          escapeAttr(stopTargetTip) + '" aria-label="' + escapeAttr(stopTargetLabel) +
+          '" aria-expanded="false" aria-describedby="reasonTip">' + p.ticker + '</button></td>' +
         '<td class="shares" data-label="Shares">' + p.shares.toLocaleString('en-US') + '</td>' +
-        '<td class="buy" data-label="Buy price">' + fmtPrice(p.buyPrice) + '</td>' +
-        '<td class="close" data-label="Dec 22 Close">' + fmtPrice(mark) + '</td>' +
+        '<td class="base-cost" data-label="Base Cost">' + fmtUSD(baseCost) + '</td>' +
+        '<td class="close" data-label="Current Price">' + fmtPrice(mark) + '</td>' +
         '<td class="market" data-label="Market value">' + fmtUSD(marketValue) + '</td>' +
-        '<td class="pnl ' + pnlClass(pnl) + '" data-label="Unrealized P&amp;L">' + fmtSignedUSD(pnl) + '</td>' +
-        '<td class="stop-target" data-label="Stop / Target"><span class="stop">' + fmtPrice(p.stop) + '</span> / <span class="target">' + fmtPrice(p.target) + '</span></td>' +
+        '<td class="pnl ' + pnlClass(pnl) + '" data-label="Unrealized P&amp;L">' + fmtSignedUSD(pnl) + fmtPnlPct(pnl, baseCost) + '</td>' +
+        '<td class="pct-of-account" data-label="% of account" title="Percent of total account">' + pctOfAccount(marketValue) + '</td>' +
         '</tr>';
     });
-    holdingsHtml += '</tbody><tfoot><tr>' +
+    // Footer (Jeff, Dec 23, 2026): Cash is the next line after
+    // Positions total, inside the same table, so its % of total
+    // account aligns in the % column; Account total follows.
+    // Check: positions $58,990.00 (58.76%) + cash $41,404.50
+    // (41.24%) = account $100,394.50 (100.00%). Cash and the
+    // account total have no separate unrealized P&L (em dash) --
+    // the positions-total row already carries it.
+    holdingsHtml += '</tbody><tfoot><tr class="positions-total">' +
       '<td class="total-label no-label" colspan="4">Positions total</td>' +
       '<td class="market" data-label="Market value">' + fmtUSD(positionsValue) + '</td>' +
-      '<td class="pnl ' + pnlClass(unrealized) + '" data-label="Unrealized P&amp;L">' + fmtSignedUSD(unrealized) + '</td>' +
-      '<td class="footer-empty no-label"></td>' +
+      '<td class="pnl ' + pnlClass(unrealized) + '" data-label="Unrealized P&amp;L">' + fmtSignedUSD(unrealized) + fmtPnlPct(unrealized, invested) + '</td>' +
+      '<td class="pct-of-account" data-label="% of account" title="Percent of total account">' + pctOfAccount(positionsValue) + '</td>' +
+      '</tr><tr class="cash-row">' +
+      '<td class="total-label no-label" colspan="4">Cash</td>' +
+      '<td class="market" data-label="Market value">' + fmtUSD(cash) + '</td>' +
+      '<td class="pnl zero" data-label="Unrealized P&amp;L">&mdash;</td>' +
+      '<td class="pct-of-account" data-label="% of account" title="Percent of total account">' + pctOfAccount(cash) + '</td>' +
+      '</tr><tr class="account-total">' +
+      '<td class="total-label no-label" colspan="4">Account total</td>' +
+      '<td class="market" data-label="Market value">' + fmtUSD(accountValue) + '</td>' +
+      '<td class="pnl zero" data-label="Unrealized P&amp;L">&mdash;</td>' +
+      '<td class="pct-of-account" data-label="% of account" title="Percent of total account">' + pctOfAccount(accountValue) + '</td>' +
       '</tr></tfoot></table>';
     document.getElementById('holdingsTable').innerHTML = holdingsHtml;
-    document.getElementById('holdingsSummary').innerHTML =
-      stat("Cash", fmtUSD(cash), pct(cash)) +
-      stat("Account total", fmtUSD(accountValue),
-           "positions " + fmtUSD(positionsValue) + " + cash");
 
     // Order History: one row per order — a BUY for every position ever
     // opened, plus a SELL for every finished (sold) trade — newest
@@ -1740,8 +2119,9 @@
   }
   renderPaperTrades();
 
-  // Order-reason hoverover wiring: one shared tooltip (#reasonTip)
-  // for every ⓘ marker, in every table. Event delegation on the
+  // Hoverover wiring: one shared tooltip (#reasonTip) for every
+  // ⓘ reason marker, in every table, and for the Assets ticker
+  // buttons (Stop/Target hoverover). Event delegation on the
   // document, so markers re-drawn by the Orders filter keep working.
   // Hover and keyboard focus show it; tap/click pins it open (tap
   // again, tap elsewhere, or Escape closes it). The tooltip is
@@ -1753,8 +2133,16 @@
     var pinnedBtn = null;   // marker pinned open by tap/click
     function positionTip(){
       if (!activeBtn || tip.hidden) return;
-      var width = Math.min(340, window.innerWidth - 24);
-      tip.style.width = width + 'px';
+      // Ticker Stop/Target tips shrink to fit their one short line;
+      // reason sentences get the wider fixed width.
+      if (activeBtn.classList.contains('ticker-btn')) {
+        tip.style.width = 'max-content';
+        tip.style.maxWidth = (window.innerWidth - 24) + 'px';
+      } else {
+        tip.style.width = Math.min(340, window.innerWidth - 24) + 'px';
+        tip.style.maxWidth = '';
+      }
+      var width = tip.offsetWidth;
       var r = activeBtn.getBoundingClientRect();
       var left = Math.max(12, Math.min(r.left, window.innerWidth - width - 12));
       var top = r.bottom + 8;
@@ -1768,7 +2156,9 @@
     function showTip(btn){
       if (activeBtn && activeBtn !== btn) activeBtn.setAttribute('aria-expanded', 'false');
       activeBtn = btn;
-      tip.textContent = btn.getAttribute('data-reason') || '';
+      var tipHtml = btn.getAttribute('data-tip-html');
+      if (tipHtml) tip.innerHTML = tipHtml;
+      else tip.textContent = btn.getAttribute('data-reason') || '';
       tip.hidden = false;
       btn.setAttribute('aria-expanded', 'true');
       positionTip();
@@ -1780,7 +2170,7 @@
       tip.hidden = true;
     }
     function btnFromEvent(e){
-      return e.target && e.target.closest ? e.target.closest('.reason-btn') : null;
+      return e.target && e.target.closest ? e.target.closest('.reason-btn, .ticker-btn') : null;
     }
     document.addEventListener('mouseover', function(e){
       var btn = btnFromEvent(e);
