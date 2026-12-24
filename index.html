@@ -65,15 +65,17 @@
   .summary .value{font-size:20px;font-weight:700;letter-spacing:.1px;line-height:1.2}
   .value.profit{color:var(--green-bright)}
   .value.loss{color:var(--red-bright)}
+  .value.zero{color:var(--text-2)}
   /* Profit/Loss percentages (Jeff, Dec 23, 2026): each dollar
      figure also shows its % of the $100,000 starting account,
      colored by sign like the chart hover values -- positive
      green, negative red. Slightly smaller than the dollars so
-     "+$514.50 (+0.51%)" fits one line at phone width; the %
+     "+$732.50 (+0.73%)" fits one line at phone width; the %
      itself never breaks across lines. */
   .summary .value .pct{font-size:15px;font-weight:700;white-space:nowrap}
   .summary .value .pct.pos{color:var(--green-bright)}
   .summary .value .pct.neg{color:var(--red-bright)}
+  .summary .value .pct.zero{color:var(--text-2)}
   .summary .sub{font-size:12.5px;color:var(--muted-2);margin-top:4px;line-height:1.4}
   .summary-note{padding:10px 20px 0;color:var(--muted-2);font-size:13px;line-height:1.55}
   .summary-note strong{color:var(--text-2);font-weight:600}
@@ -83,7 +85,7 @@
      from the RETURN_POINTS / INDEX_SERIES data in the script. */
   .ror{padding:22px 20px 4px}
   .ror h2{font-size:24px;line-height:1.15;font-weight:800;margin:0 0 6px;letter-spacing:.1px}
-  /* Heading value (Jeff, Dec 23, 2026): "Rate of return +0.39%"
+  /* Heading value (Jeff, Dec 23, 2026): "Rate of return +0.73%"
      with the % green when positive (red when negative), updating
      with the selected time range. The full cumulative-return
      sentence lives in the heading hoverover (.wl-tip pattern),
@@ -414,9 +416,9 @@
   .order-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:20px 4px 10px}
   .order-head h3{margin:0}
   body[data-view="orders"] .order-head{margin-top:0}
-  /* Status filter dropdown (All / Open / Filled / Sold). Shown only in
-     the Orders view; the full dashboard keeps its Order History
-     as before. */
+  /* Status filter dropdown (All / Bought / Sold only -- no Open:
+     buys are at market price, so there are no pending orders;
+     Jeff, Dec 23, 2026). Shown only in the Orders view. */
   .order-filter{position:relative;display:none;align-items:center;gap:8px}
   body[data-view="orders"] .order-filter{display:flex}
   .order-filter label{font-size:13.5px;color:var(--muted-2);font-weight:600}
@@ -450,14 +452,13 @@
   .order-table td.stop-target{white-space:normal;line-height:1.45}
   .order-table td.stop-target .stop,.order-table td.stop-target .target{white-space:nowrap}
   .order-table td.reason{text-align:left;white-space:normal;line-height:1.45;min-width:0}
-  .order-table td.reason .status,.filled-table td.reason .status{font-weight:700;white-space:nowrap}
-  .order-table td.reason .status.filled,.filled-table td.reason .status.filled{color:#7db8ff}
-  .order-table td.reason .status.open,.filled-table td.reason .status.open{color:var(--green-bright)}
-  .order-table td.reason .status.sold,.filled-table td.reason .status.sold{color:var(--muted-2)}
-  .order-table td.reason .pnl,.filled-table td.reason .pnl{font-weight:700;white-space:nowrap}
-  .order-table td.reason .pnl.pos,.filled-table td.reason .pnl.pos{color:var(--green-bright)}
-  .order-table td.reason .pnl.neg,.filled-table td.reason .pnl.neg{color:var(--red-bright)}
-  .order-table td.reason .pnl.zero,.filled-table td.reason .pnl.zero{color:var(--text-2)}
+  .order-table td.reason .status,.bought-table td.reason .status{font-weight:700;white-space:nowrap}
+  .order-table td.reason .status.bought,.bought-table td.reason .status.bought{color:#7db8ff}
+  .order-table td.reason .status.sold,.bought-table td.reason .status.sold{color:var(--muted-2)}
+  .order-table td.reason .pnl,.bought-table td.reason .pnl{font-weight:700;white-space:nowrap}
+  .order-table td.reason .pnl.pos,.bought-table td.reason .pnl.pos{color:var(--green-bright)}
+  .order-table td.reason .pnl.neg,.bought-table td.reason .pnl.neg{color:var(--red-bright)}
+  .order-table td.reason .pnl.zero,.bought-table td.reason .pnl.zero{color:var(--text-2)}
   .order-table td.amount{color:#fff;font-weight:700}
   .side-badge{
     display:inline-block;font-size:11px;font-weight:800;letter-spacing:.6px;
@@ -500,52 +501,118 @@
     .sold-table td.empty-note{text-align:left;font-size:13.5px;padding:14px 4px}
     .sold-table th{font-size:9.5px;padding:12px 2px 10px}
   }
-  /* Filled view: its own filled-transactions table with a clearly
-     labeled "Filled Price" column (Jeff, Dec 23, 2026: "I need
-     filled price when a user click Filled"). Like the sold table
-     it stays a real table at phone width so the Filled Price
+  /* Bought view: its own bought-stocks table with a clearly
+     labeled "Bought Price" column (Jeff, Dec 23, 2026: dropdown
+     is All / Bought / Sold). Like the sold table
+     it stays a real table at phone width so the Bought Price
      header and values are always visible, never hidden in the
      card layout. */
-  .filled-table{table-layout:fixed}
-  .filled-table th{font-size:10px;letter-spacing:.2px;padding:12px 3px 10px;white-space:normal;line-height:1.35;vertical-align:bottom}
-  .filled-table th:nth-child(1){width:12%}
-  .filled-table th:nth-child(2){width:12%}
-  .filled-table th:nth-child(3){width:15%}
-  .filled-table th:nth-child(4){width:21%}
-  .filled-table th:nth-child(5){width:22%}
-  .filled-table th:nth-child(6){width:18%}
-  .filled-table td{font-size:12.5px;vertical-align:top;padding:11px 3px}
-  .filled-table td.ticker{font-size:14px}
-  .filled-table td.ticker .side-badge{margin-top:4px}
-  .filled-table td.filled-price{color:#fff;font-weight:800}
-  .filled-table td.amount{color:#fff;font-weight:700}
-  .filled-table td.reason{text-align:left;white-space:normal;line-height:1.45}
+  .bought-table{table-layout:fixed}
+  .bought-table th{font-size:10px;letter-spacing:.2px;padding:12px 3px 10px;white-space:normal;line-height:1.35;vertical-align:bottom}
+  .bought-table th:nth-child(1){width:12%}
+  .bought-table th:nth-child(2){width:12%}
+  .bought-table th:nth-child(3){width:15%}
+  .bought-table th:nth-child(4){width:21%}
+  .bought-table th:nth-child(5){width:22%}
+  .bought-table th:nth-child(6){width:18%}
+  .bought-table td{font-size:12.5px;vertical-align:top;padding:11px 3px}
+  .bought-table td.ticker{font-size:14px}
+  .bought-table td.ticker .side-badge{margin-top:4px}
+  .bought-table td.bought-price{color:#fff;font-weight:800}
+  .bought-table td.amount{color:#fff;font-weight:700}
+  .bought-table td.reason{text-align:left;white-space:normal;line-height:1.45}
   @media (max-width:560px){
-    .filled-table{display:table}
-    .filled-table thead{display:table-header-group}
-    .filled-table tbody{display:table-row-group}
-    .filled-table tr{display:table-row;padding:0;border-bottom:0}
-    .filled-table td{display:table-cell;padding:11px 1px;font-size:11px;text-align:right}
-    .filled-table td::before{content:none}
-    .filled-table td.ticker{font-size:13px;text-align:left}
-    .filled-table td.when{text-align:left;min-width:0;padding-left:7px}
-    .filled-table td.reason{text-align:left}
-    .filled-table td.empty-note{text-align:left;font-size:13.5px;padding:14px 4px}
-    .filled-table th{font-size:8px;letter-spacing:0;padding:12px 1px 10px}
-    .filled-table td.amount{font-size:10px}
-    .filled-table td.ticker .side-badge{padding:3px 6px;font-size:10px}
+    .bought-table{display:table}
+    .bought-table thead{display:table-header-group}
+    .bought-table tbody{display:table-row-group}
+    .bought-table tr{display:table-row;padding:0;border-bottom:0}
+    .bought-table td{display:table-cell;padding:11px 1px;font-size:11px;text-align:right}
+    .bought-table td::before{content:none}
+    .bought-table td.ticker{font-size:13px;text-align:left}
+    .bought-table td.when{text-align:left;min-width:0;padding-left:7px}
+    .bought-table td.reason{text-align:left}
+    .bought-table td.empty-note{text-align:left;font-size:13.5px;padding:14px 4px}
+    .bought-table th{font-size:8px;letter-spacing:0;padding:12px 1px 10px}
+    .bought-table td.amount{font-size:10px}
+    .bought-table td.ticker .side-badge{padding:3px 6px;font-size:10px}
   }
-  /* Transaction History (History view): same table shape as Order
-     History, but chronological and with a P&L column (sells only;
-     buys show —). */
+  /* Transaction History (History view): one single transactions
+     list, chronological oldest first (reverted Dec 23, 2026 --
+     Jeff: "No, that's not what I mean, revert it back" -- after
+     the BOUGHT / SOLD two-section layout). Columns: Date & time,
+     Ticker, Shares, Price, Amount, Status, P&L. No Buy/Sell
+     column (Jeff, Dec 23, 2026: redundant with Status
+     Bought/Sold). Reuses the order-table shape; Status and P&L
+     get their own cell classes below. On a phone it becomes
+     labeled cards like Order History (see the media query below). */
+  /* Column widths for the 7 transaction columns, the freed
+     Buy/Sell width spread over the rest:
+     Date 19 / Ticker 11 / Shares 12 / Price 13 /
+     Amount 19 / Status 17 / P&L 9.
+     PRICE 10px right and AMOUNT 30px right in total (Jeff,
+     Dec 23, 2026: AMOUNT first 15px, then "15px further
+     right"): both columns are right-aligned, so their
+     headers and values sit at the column's right edge --
+     widening a column moves that edge (and header + values
+     together) right. At the ~500px table width (the app is
+     capped at 560px) 1% is ~5px, so Price 11% -> 13% moves
+     PRICE and its values exactly 10px right, and Amount
+     15% -> 19% on top of Price's extra 10px moves AMOUNT
+     and its values exactly 30px right in total (the second
+     step alone, 16% -> 19%, is the further 15px). Status
+     gives up the 30px (23% -> 17%), so the Status/P&L
+     boundary, P&L's right edge, and every column before
+     Price stay exactly where they were. STATUS/Bought then
+     move a further 20px right inside the Status column
+     (Jeff, Dec 23, 2026; see the padding note below), so
+     PRICE, AMOUNT, and P&L keep their exact positions.
+     P&L keeps 9% (~45px) -- plenty for its header and the
+     em dash buys show. */
+  .tx-table th:nth-child(1){width:19%}
+  .tx-table th:nth-child(2){width:11%}
+  .tx-table th:nth-child(3){width:12%}
+  .tx-table th:nth-child(4){width:13%}
+  .tx-table th:nth-child(5){width:19%}
+  .tx-table th:nth-child(6){width:17%}
+  .tx-table th:nth-child(7){width:9%}
+  /* Ticker values (NU / OWL / BTG) straight under the TICKER
+     header and "Bought" straight under the STATUS header
+     (Jeff, Dec 23, 2026): both value cells are left-aligned,
+     so their headers are left-aligned too -- the generic
+     .pt-table th right-aligns every header except the first,
+     which left TICKER / STATUS at the right edge of their
+     columns, away from the values. Header and cell share the
+     same left padding, so the left edges line up exactly:
+     3px for Ticker (.order-table th / td), and the shared
+     Status padding below for STATUS / Bought. The 30px right shift Jeff asked for Dec 23,
+     2026 ("Move STATUS about 30 px right") put STATUS and
+     Bought 33px into their column (the shared 3px + 30px);
+     the PRICE/AMOUNT widening above has since moved the
+     Status column itself 30px right in total (15px, then
+     AMOUNT's further 15px), which brought the padding back
+     to 3px at the same absolute position. Jeff then asked
+     Dec 23, 2026 for STATUS a further 20px right, so the
+     shared padding is now 3px + 20px = 23px: STATUS and
+     Bought move 20px right together, Bought still straight
+     under STATUS, while PRICE, AMOUNT, and P&L stay exact.
+     Padding (not transform) keeps the header and row
+     divider lines unbroken. The Status column is ~85px,
+     so "Bought" + the ⓘ marker (~77px) now extends a few
+     px past the column's right edge into the empty gutter
+     before the right-aligned P&L text; nowrap on the cell
+     keeps Bought and the marker on one line instead of
+     wrapping, and nothing is clipped. */
+  .tx-table th:nth-child(2),
+  .tx-table th:nth-child(6){text-align:left}
+  .tx-table th:nth-child(6){padding-left:23px}
+  .tx-table td.status-cell{text-align:left;white-space:nowrap;line-height:1.45;padding-left:23px}
+  .tx-table td.status-cell .status{font-weight:700;white-space:nowrap}
+  .tx-table td.status-cell .status.bought{color:#7db8ff}
+  .tx-table td.status-cell .status.sold{color:var(--muted-2)}
   .tx-table td.tx-pnl{font-weight:700}
   .tx-table td.tx-pnl.pos{color:var(--green-bright)}
   .tx-table td.tx-pnl.neg{color:var(--red-bright)}
   .tx-table td.tx-pnl.zero{color:var(--text-2)}
-  @media (max-width:560px){
-    .tx-table td.tx-pnl{order:7}
-    .tx-table td.reason{order:8;grid-column:span 2}
-  }
   @media (max-width:560px){
     .order-table tr{gap:10px 12px}
     .order-table td.ticker{order:1;align-self:center}
@@ -559,6 +626,55 @@
     .order-table td.price{order:6}
     .order-table td.stop-target{order:7}
     .order-table td.reason{order:8;grid-column:span 3;min-width:0;font-size:13px}
+    /* Transaction History card: Ticker + Amount (spans the two
+       right columns, no Buy/Sell badge) / Date & time /
+       Shares, Price, Status / P&L.
+       Same PRICE 10px / AMOUNT 30px-in-total right shifts as
+       the desktop table (Jeff, Dec 23, 2026: AMOUNT first
+       15px, then 15px further), by transform here: each
+       cell's label (::before, inside the cell) and value
+       move together, keeping the value straight under its
+       label. Amount is right-aligned at the card's inner
+       edge, so a plain 30px transform would push its text
+       well across the card border; instead the History card
+       extends 15px into the section's 16px right padding
+       (margin-right:-15px below, border 1px from the page
+       edge), which widens the 3-column grid by 15px --
+       Price's column starts 5px later, Status's 10px later,
+       and Amount's right edge 15px later. The transforms
+       are reduced by those amounts (Price 10 - 5, Amount
+       30 - 15, Status 30 - 10), so every label/value still
+       moves exactly the asked amount from where it was and
+       nothing else moves: Ticker / Shares / Date / P&L are
+       left-aligned in unchanged positions, PRICE keeps its
+       exact previous position, and STATUS/Bought then move
+       a further 20px right (Jeff, Dec 23, 2026; see the
+       Status transform below).
+       Amount's right edge ends at the card's border line,
+       1px inside the page edge, so its label and values
+       neither clip nor overflow at phone width. */
+    #transactionHistory{margin-right:-15px}
+    .tx-table td.amount{grid-column:span 2;transform:translateX(15px)}
+    .tx-table td.price{transform:translateX(5px)}
+    /* Same STATUS shifts as the desktop table (Jeff,
+       Dec 23, 2026), by transform here: the card's Status
+       cell is one grid column (~107px at phone width with
+       the wider grid above), so left padding would squeeze
+       "Bought ⓘ" onto two lines. Transform moves the
+       STATUS label (::before, inside the cell) and Bought
+       together, keeping Bought straight under STATUS. The
+       desktop padding-left is reset. The transform was
+       30px - 10px = 20px for the wider grid above (the
+       first 30px shift at the same absolute position);
+       Jeff's further 20px right makes it 40px, matching
+       the desktop padding increase, while PRICE, AMOUNT,
+       and P&L stay exact. At 390px phone width "Bought"
+       plus the ⓘ marker still ends inside the card; on
+       narrower phones the min() eases the shift back just
+       enough that the marker never clips or overflows. */
+    .tx-table td.status-cell{order:7;text-align:left;padding-left:0;transform:translateX(min(40px,calc(33.333vw - 89px)))}
+    .tx-table td.tx-pnl{order:8;grid-column:span 3;text-align:left}
+    .tx-table td.tx-pnl::before{text-align:left}
   }
   /* View switching: each top tab shows only its own section.
      Elements declare the views they belong to with
@@ -574,9 +690,9 @@
   .holdings{padding:26px 16px 4px}
   /* Account Total hero (Jeff, Dec 23, 2026): the first thing in
      Assets, above the Currently Holding table --
-     "Account Total $100,394.50 (+0.39%)". The % is the total
-     return vs the $100,000 start (100,394.50 / 100,000 - 1 =
-     +0.3945%, shown +0.39%), green when positive, red when
+     "Account Total $100,732.50 (+0.73%)". The % is the total
+     return vs the $100,000 start (100,732.50 / 100,000 - 1 =
+     +0.7325%, shown +0.73%), green when positive, red when
      negative -- same sign coloring as Profit/Loss and the chart
      hover values. Label sits above the figure so the dollar
      amount and % always share one line at phone width. Values
@@ -610,7 +726,7 @@
      Buy price column: it is Shares x Buy Price in total dollars
      (e.g. NU 1,500 x $12.98 = $19,470.00), so its column is
      wider than the old Buy price column. The per-share buy
-     price itself still shows in Orders / Filled Price.
+     price itself still shows in Orders / Bought Price.
      Stop/Target is not a column; it is the ticker hoverover.
      Two-line headers (Jeff, Dec 23, 2026): "Base / Cost" and
      "Market / Value" stack on two lines (explicit <br> in the
@@ -656,8 +772,8 @@
   .holdings-table td.market{color:#fff;font-weight:700}
   .holdings-table td.pct-of-account{color:var(--text);font-weight:600}
   /* Unrealized P&L % (Jeff, Dec 23, 2026): each P&L dollar figure
-     also shows its % vs Base Cost, e.g. "+$210.00" with
-     "(+1.08%)" under it. Second line, slightly smaller, so the
+     also shows its % vs Base Cost, e.g. "+$382.50" with
+     "(+1.96%)" under it. Second line, slightly smaller, so the
      column keeps its width at phone and desktop sizes; color is
      inherited from the cell, so it is green/red with the dollars.
      This is separate from the "%" column, which stays % of the
@@ -669,7 +785,7 @@
   /* Footer rows (Jeff, Dec 23, 2026): Positions total, then Cash
      on the next line, then Account total -- all inside the same
      table so each row's % of total account aligns in the %
-     column (58.76% / 41.24% / 100.00%). No separate cash/total
+     column (58.75% / 41.25% / 100.00%). No separate cash/total
      cards below the table. Cash has no P&L (em dash). */
   .holdings-table tfoot td{border-bottom:0;color:#fff;font-weight:700}
   .holdings-table tfoot tr.positions-total td{border-top:1px solid var(--border)}
@@ -759,68 +875,72 @@
   <section class="holdings" data-views="assets" aria-labelledby="holdingsTitle">
     <!-- Account Total on top (Jeff, Dec 23, 2026): above the
          Currently Holding table, with the signed total-return %
-         vs the $100,000 start in color -- (+0.39%) green here,
+         vs the $100,000 start in color -- (+0.73%) green here,
          red if it ever goes negative. The table footer keeps its
          Positions total / Cash / Account total rows as they are.
          renderPaperTrades() fills these spans from the same
          accountValue as that footer. -->
     <div class="account-total-top">
       <div class="label">Account Total</div>
-      <div class="value"><span id="accountTotalTopValue">$100,394.50</span> <span class="pct pos" id="accountTotalTopPct">(+0.39%)</span></div>
+      <div class="value"><span id="accountTotalTopValue">$100,732.50</span> <span class="pct pos" id="accountTotalTopPct">(+0.73%)</span></div>
     </div>
     <div class="paper-head">
       <h2 id="holdingsTitle">Currently Holding</h2>
-      <span class="watchlist-date">Dec 22, 2026 close</span>
+      <span class="watchlist-date">Dec 23, 2026 close</span>
     </div>
     <div class="day-card" id="holdingsTable"></div>
   </section>
 
   <!-- Profit / Loss summary: real paper swing trial figures,
-       marked to the Tue Dec 22, 2026 close. Profit = open winners
-       (NU +$210.00, OWL +$304.50); Loss = open loser (BTG -$120.00).
-       Net unrealized +$394.50; realized $0. Percentages are of
-       the $100,000 starting account: +$514.50 = +0.51%,
-       -$120.00 = -0.12%, colored green / red by sign. -->
+       marked Wed Dec 23, 2026 4:00 PM ET close. Profit =
+       open winners (NU +$390.00, OWL +$262.50, BTG +$80.00);
+       Loss = $0.00 (no open losers). Net unrealized +$732.50;
+       realized $0. Day P&L Dec 23: +$338.00.
+       Percentages are of the $100,000 starting account:
+       +$732.50 = +0.73%, $0.00 = 0.00%. -->
   <!-- Rate of return: cumulative return % of the paper account
        (Dec 21, 2026 start $100,000 = 0.00%; Dec 21 close
-       $99,811.50 = -0.19%; Dec 22 close $100,394.50 = +0.39%)
+       $99,811.50 = -0.19%; Dec 22 close $100,394.50 = +0.39%;
+       Dec 23 close $100,732.50 = +0.73%)
        vs the common indexes, rebased to 0% at their Dec 21, 2026
        close. Drawn by renderReturnChart() from the data arrays in
        the script; future checks append account points there.
-       Index closes Dec 21 -> Dec 22, 2026 (AP): DJIA 49,799.83 ->
-       49,781.23; NASDAQ Composite 25,017.28 -> 24,745.98;
-       S&P 500 7,349.16 -> 7,318.07; Russell 2000 2,695.66 ->
-       2,676.87. -->
+       Index closes Dec 21 -> Dec 22 -> Dec 23, 2026: DJIA
+       49,799.83 -> 49,781.23 -> 50,106.46; NASDAQ Composite
+       25,017.28 -> 24,745.98 -> 25,028.96; S&P 500 7,349.16 ->
+       7,318.07 -> 7,378.44; Russell 2000 2,695.66 -> 2,676.87 ->
+       2,688.78. -->
   <div data-views="performance" hidden>
   <div class="summary">
     <div>
       <div class="label">Profit</div>
-      <div class="value profit">+$514.50 <span class="pct pos">(+0.51%)</span></div>
-      <div class="sub">Open winners: NU + OWL</div>
+      <div class="value profit">+$732.50 <span class="pct pos">(+0.73%)</span></div>
+      <div class="sub">Open winners: NU + OWL + BTG</div>
     </div>
     <div>
       <div class="label">Loss</div>
-      <div class="value loss">-$120.00 <span class="pct neg">(-0.12%)</span></div>
-      <div class="sub">Open loser: BTG</div>
+      <div class="value zero">$0.00 <span class="pct zero">(0.00%)</span></div>
+      <div class="sub">No open losers</div>
     </div>
   </div>
   <p class="summary-note">
-    <strong>Paper swing trial</strong> · marked to market at the
-    <strong>Tue, Dec 22, 2026 close</strong> · net unrealized
-    <strong>+$394.50</strong>, realized $0.00 · account
-    <strong>$100,394.50</strong> from a $100,000 start.
+    <strong>Paper swing trial</strong> · marked to market
+    <strong>Wed, Dec 23, 2026 4:00 PM ET close</strong> · day P&amp;L
+    <strong>+$338.00</strong> · net unrealized
+    <strong>+$732.50</strong>, realized $0.00 · account
+    <strong>$100,732.50</strong> from a $100,000 start.
   </p>
   </div>
 
   <section class="ror" data-views="performance" aria-labelledby="rorTitle" hidden>
     <!-- Heading shows the cumulative return for the selected range
-         ("Rate of return +0.39%", green / red by sign); the full
+         ("Rate of return +0.73%", green / red by sign); the full
          sentence is the heading hoverover (hover / tap / focus,
          ⓘ marker). Both update in renderReturnChart() when the
          3M / 1Y / 2025 / YTD / Max range changes. -->
     <h2 id="rorTitle" class="wl-tip-wrap">
-      <button type="button" class="wl-tip-btn" aria-describedby="rorTitleTip" aria-expanded="false">Rate of return <span class="ror-heading-value" id="rorHeadingValue">+0.39%</span> <span class="wl-tip-icon" aria-hidden="true">&#9432;</span></button>
-      <span class="wl-tip" id="rorTitleTip" role="tooltip">Your account had a cumulative rate of return of +0.39% from Dec 21, 2026 to Dec 22, 2026.</span>
+      <button type="button" class="wl-tip-btn" aria-describedby="rorTitleTip" aria-expanded="false">Rate of return <span class="ror-heading-value" id="rorHeadingValue">+0.73%</span> <span class="wl-tip-icon" aria-hidden="true">&#9432;</span></button>
+      <span class="wl-tip" id="rorTitleTip" role="tooltip">Your account had a cumulative rate of return of +0.73% from Dec 21, 2026 to Dec 23, 2026.</span>
     </h2>
     <details class="ror-calc">
       <summary>How is this calculated?</summary>
@@ -828,7 +948,10 @@
         Cumulative return = account value &divide; $100,000 starting
         capital &minus; 1, at each check: Dec 21, 2026 start
         $100,000.00 (0.00%), Dec 21 close $99,811.50 (-0.19%),
-        Dec 22 close $100,394.50 (+0.39%). No deposits or
+        Dec 22 close $100,394.50 (+0.39%), Dec 23 close
+        $100,732.50 (+0.73%). The index lines are rebased to 0%
+        at their Dec 21, 2026 close and run through the Dec 23
+        close. No deposits or
         withdrawals, so no cash-flow adjustment is needed. Use
         3M / 1Y / 2025 / YTD / Max to select a time range: the
         account and each index are rebased to 0% at the first
@@ -843,7 +966,7 @@
          a range filters and rebases the account and index lines to
          that window and updates the heading % + hoverover (renderReturnChart in
          the script). The account started Dec 21, 2026, so ranges
-         reaching back further currently show only Dec 21-22, 2026,
+         reaching back further currently show only Dec 21-23, 2026,
          and 2025 shows an empty state — no invented history. -->
     <div class="ror-range" role="group" aria-label="Select time range">
       <button type="button" class="ror-range-btn" data-range="3M" aria-pressed="false">3M</button>
@@ -895,8 +1018,10 @@
        positions, and no Order History there (Jeff, Dec 23, 2026:
        "Dump that from Performance").
        Jim decides buy/sell, Jeff audits.
-       Trades live in the PAPER_TRADES data in the script: append new buys
-       to "open"; when a position is sold, move it to "closed" with the
+       Trades live in the PAPER_TRADES data in the script: buys
+       are at market price (no pending orders, no Open in the
+       Orders dropdown); append a buy to "holdings"; when a position
+       is sold, move it to "closed" with the
        sell date/time, price, and reason. The summary and the Order
        History table (every buy and sell, newest first) recompute
        themselves from that data. -->
@@ -913,6 +1038,35 @@
       and sell is logged below with its date and time.
     </p>
     <div class="paper-status" aria-label="Latest after-close check">
+      <h3>After-close check — Wed, Dec 23, 2026 · 4:00 PM ET</h3>
+      <p>Wed Dec 23, 2026 after close — hold all, no trades. NU $13.24 (+$390.00), OWL $9.48 (+$262.50), BTG $4.89 (+$80.00); no stop/target hit. No new buys: NOK and APH closed strong but only the Dec 24 early-close session remains before the Dec 25 review. Unrealized +$732.50, cash $41,404.50, account $100,732.50.</p>
+    </div>
+    <div class="paper-status" aria-label="Earlier midday check">
+      <h3>Midday check — Wed, Dec 23, 2026 · ~12:30 PM ET</h3>
+      <p>
+        <strong>Hold all three. No trades.</strong> Prices ~12:30 PM ET,
+        Dec 23, 2026 (Finnhub): NU $13.235, OWL $9.3988, BTG $4.845.
+        Account marked at midday: <strong>$100,374.48</strong>
+        (+0.37% from the $100,000 start) — positions marked
+        $58,969.98, cash $41,404.50, realized P&amp;L $0.00,
+        unrealized P&amp;L +$374.48 (+0.64%; NU +$382.50 (+1.96%),
+        OWL +$91.98 (+0.47%), BTG -$100.00 (-0.51%)).
+      </p>
+      <p>
+        NU $13.235 is above its 50-day SMA, with no stop or target hit.
+        OWL $9.3988 slipped just below its 50-day SMA ($9.43) intraday —
+        not a decisive break; watch the close. BTG $4.845 is flat, below
+        its 50-day SMA (~$4.91) and well above its stop.
+      </p>
+      <p>
+        <strong>No new buy:</strong> NOK $8.20 is only 2 cents above its
+        50-day SMA ($8.18) with no volume confirmation; AAL $12.1402 is
+        still below its SMA ($12.59); GRAB $2.69 and APH $77.345 are down
+        and below their SMAs. Cash is kept ahead of the Dec 24 early
+        close and the Dec 25, 9:00 PM ET review.
+      </p>
+    </div>
+    <div class="paper-status" aria-label="Earlier after-close check">
       <h3>After-close check — Tue, Dec 22, 2026 · ~4:59 PM ET</h3>
       <p>
         <strong>Hold all three. No trades.</strong> Closing prices
@@ -965,18 +1119,19 @@
     <div class="order-block" data-views="orders" hidden>
     <div class="order-head">
       <h3>Order History</h3>
-      <!-- Status filter: All (default) / Open / Filled / Sold.
-           Open = buys whose position is still open; Filled = every
-           executed order (buys and, once they happen, sells);
-           Sold = sell orders only. Filtering is done in
+      <!-- Status filter: All (default) / Bought / Sold only.
+           No Open (Jeff, Dec 23, 2026: buys are at market price,
+           so there are no pending orders waiting on a price).
+           Bought = buy orders only (the 3 Dec 21 buys NU/OWL/BTG);
+           Sold = sell orders only (none yet);
+           All = every order. Filtering is done in
            renderOrders() in the script; the count line below and
            the table rows both follow the selection. -->
       <div class="order-filter">
         <label for="orderFilter">Show</label>
         <select id="orderFilter" aria-label="Filter orders by status">
           <option value="all" selected>All</option>
-          <option value="open">Open</option>
-          <option value="filled">Filled</option>
+          <option value="bought">Bought</option>
           <option value="sold">Sold</option>
         </select>
       </div>
@@ -997,9 +1152,13 @@
     </p>
   </section>
 
-  <!-- History view: ALL transaction history — every buy and sell,
-       chronologically (oldest first). Rendered from PAPER_TRADES in
-       the script (renderTransactions), so it always matches Orders. -->
+  <!-- History view: one single transactions list, chronological
+       oldest first (reverted Dec 23, 2026 at Jeff's request --
+       not BOUGHT / SOLD sections). Every buy and sell in one
+       table: date & time, ticker, shares, price, amount,
+       status, P&L (no Buy/Sell column — redundant with Status).
+       Rendered from PAPER_TRADES in the
+       script (renderTransactions), so it always matches Orders. -->
   <section class="holdings" data-views="history" aria-labelledby="transactionTitle" hidden>
     <div class="paper-head">
       <h2 id="transactionTitle">Transaction History</h2>
@@ -1193,11 +1352,14 @@
   //   Dec 21, 2026 start  $100,000.00  =  0.00%
   //   Dec 21, 2026 close  $99,811.50   = -0.19%  (Dec 21 -188.50)
   //   Dec 22, 2026 close  $100,394.50  = +0.39%
-  // INDEX_SERIES holds verifiable index closes only (AP, Dec 22,
-  // 2026): each index is rebased to 0% at its Dec 21 close, so its
-  // Dec 22 point is close22 / close21 - 1 (DJIA -0.04%, NASDAQ
-  // -1.08%, S&P 500 -0.42%, Russell 2000 -0.70%). Append matching
-  // closes as new account points are added; never invent a line.
+  //   Dec 23, 2026 close  $100,732.50  = +0.73%
+  // INDEX_SERIES holds verifiable index closes only: each index
+  // is rebased to 0% at its Dec 21 close, so its Dec 23 point is
+  // close23 / close21 - 1 (DJIA +0.62%, NASDAQ +0.05%, S&P 500
+  // +0.40%, Russell 2000 -0.26%). Dec 23, 2026 closes: DJIA
+  // 50,106.46, NASDAQ Composite 25,028.96, S&P 500 7,378.44,
+  // Russell 2000 2,688.78. Append matching closes as new account
+  // points are added; never invent a line.
   var RETURN_START_CAPITAL = 100000;
   // Each point carries its ISO date so the time-range selector can
   // filter by window; label is the short axis label, dateLabel the
@@ -1205,26 +1367,27 @@
   var RETURN_POINTS = [
     { date: "2026-12-21", label: "Dec 21 start", dateLabel: "Dec 21, 2026", value: 100000 },
     { date: "2026-12-21", label: "Dec 21 close", dateLabel: "Dec 21, 2026", value: 99811.50 },
-    { date: "2026-12-22", label: "Dec 22 close", dateLabel: "Dec 22, 2026", value: 100394.50 }
+    { date: "2026-12-22", label: "Dec 22 close", dateLabel: "Dec 22, 2026", value: 100394.50 },
+    { date: "2026-12-23", label: "Dec 23 close", dateLabel: "Dec 23, 2026", value: 100732.50 }
   ];
   var INDEX_SERIES = [
-    { id: "djia",    name: "DJIA",         color: "#8fbf5a", closes: [null, 49799.83, 49781.23] },
-    { id: "nasdaq",  name: "NASDAQ",       color: "#d06a9c", closes: [null, 25017.28, 24745.98] },
-    { id: "sp500",   name: "S&P 500\u00AE", color: "#aeb8cc", closes: [null, 7349.16, 7318.07] },
-    { id: "russell", name: "Russell 2000\u00AE", color: "#e08a3c", closes: [null, 2695.66, 2676.87] }
+    { id: "djia",    name: "DJIA",         color: "#8fbf5a", closes: [null, 49799.83, 49781.23, 50106.46] },
+    { id: "nasdaq",  name: "NASDAQ",       color: "#d06a9c", closes: [null, 25017.28, 24745.98, 25028.96] },
+    { id: "sp500",   name: "S&P 500\u00AE", color: "#aeb8cc", closes: [null, 7349.16, 7318.07, 7378.44] },
+    { id: "russell", name: "Russell 2000\u00AE", color: "#e08a3c", closes: [null, 2695.66, 2676.87, 2688.78] }
   ];
   var indexVisible = { djia: true, nasdaq: true, sp500: true, russell: true };
 
   // ---- Time-range selection (3M / 1Y / 2025 / YTD / Max) -----------
   // Broker-style selector (Jeff, Dec 23, 2026). Windows are anchored
-  // to the latest account point (Dec 22, 2026):
-  //   3M    last 3 months        Sep 22, 2026 - Dec 22, 2026
-  //   1Y    last year            Dec 22, 2025 - Dec 22, 2026
+  // to the latest account point (Dec 23, 2026):
+  //   3M    last 3 months        Sep 23, 2026 - Dec 23, 2026
+  //   1Y    last year            Dec 23, 2025 - Dec 23, 2026
   //   2025  calendar year 2025   Jan 1, 2025  - Dec 31, 2025
-  //   YTD   year to date         Jan 1, 2026  - Dec 22, 2026
+  //   YTD   year to date         Jan 1, 2026  - Dec 23, 2026
   //   Max   everything on record (default, so the data shows)
   // The account started Dec 21, 2026, so today every window except
-  // 2025 contains the same Dec 21-22 points, and 2025 is empty.
+  // 2025 contains the same Dec 21-23 points, and 2025 is empty.
   // That is stated on the page rather than padded with invented
   // history; as new points are appended the windows fill in.
   var selectedRange = "Max";
@@ -1328,9 +1491,9 @@
     // Heading % + hoverover sentence from the first and last
     // points actually in the window (never claiming dates the
     // account did not exist), e.g. heading "Rate of return
-    // +0.39%" (green; red if negative) and hoverover "Your
-    // account had a cumulative rate of return of +0.39% from
-    // Dec 21, 2026 to Dec 22, 2026."
+    // +0.37%" (green; red if negative) and hoverover "Your
+    // account had a cumulative rate of return of +0.37% from
+    // Dec 21, 2026 to Dec 23, 2026."
     var lastPct = accountPct[accountPct.length - 1];
     var headingValue = document.getElementById('rorHeadingValue');
     headingValue.textContent = fmtPct(lastPct);
@@ -1495,7 +1658,7 @@
         // Date header, e.g. "Dec 22, 2026 · close".
         var suffix = points[i].label.split(' ').pop();
         var header = points[i].dateLabel +
-          ((suffix === 'start' || suffix === 'close') ? ' \u00b7 ' + suffix : '');
+          ((suffix === 'start' || suffix === 'close' || suffix === 'midday') ? ' \u00b7 ' + suffix : '');
         // Value sign colors (Jeff, Dec 23, 2026): negative % red,
         // otherwise (positive or zero) green -- for the account
         // and every index alike, e.g. "Your account +0.39%" green
@@ -1628,39 +1791,43 @@
   // ---- Paper Swing Trades ---------------------------------------------
   // Jim decides buy/sell, Jeff audits. Paper money only, $100,000
   // virtual, review Friday Dec 25, 2026 at 9:00 PM ET.
-  // To log a new buy, append an entry to "open". When a position is
-  // sold, move its entry to "closed" and add soldLabel, soldSort,
+  // Buys are at market price (Jeff, Dec 23, 2026), so there are
+  // no pending orders and no Open in the Orders dropdown -- the
+  // dropdown is All / Bought / Sold only. Positions already held
+  // are holdings (Assets > Currently Holding).
+  // To log a buy, append an entry to "holdings". When a
+  // position is sold, move its entry to "closed" and add soldLabel, soldSort,
   // sellPrice and sellWhy (keep boughtLabel, boughtSort, stop, target
   // and why so its buy order stays in Order History). Cash / realized /
   // unrealized and the Order History table recompute from the data.
   // boughtSort / soldSort are ISO-like ET timestamps used only to sort
   // Order History newest first; the labels are what the reader sees.
-  // markPrice is the latest recorded mark — Tue Dec 22, 2026 closing
-  // prices, 4:00 PM ET (Finnhub): NU $13.12, OWL $9.50, BTG $4.84.
-  // After-close check ~4:59 PM ET: no trades, hold all three.
+  // markPrice is the latest recorded mark — Wed Dec 23, 2026
+  // closing prices, 4:00 PM ET: NU $13.24, OWL $9.48, BTG $4.89.
+  // After-close check: no trades, hold all three.
   var PAPER_TRADES = {
     capital: 100000,
     maxPositions: 5,
-    open: [
+    holdings: [
       {
         ticker: "NU",
         boughtLabel: "Mon, Dec 21, 2026 · ~1:50 PM ET",
         boughtSort: "2026-12-21T13:50",
-        shares: 1500, buyPrice: 12.98, markPrice: 13.12, stop: 12.20, target: 14.02,
+        shares: 1500, buyPrice: 12.98, markPrice: 13.24, stop: 12.20, target: 14.02,
         why: "Reclaimed its 50-day SMA ($12.89) and was up on the day."
       },
       {
         ticker: "OWL",
         boughtLabel: "Mon, Dec 21, 2026 · ~1:50 PM ET",
         boughtSort: "2026-12-21T13:50",
-        shares: 2100, buyPrice: 9.355, markPrice: 9.50, stop: 8.71, target: 10.21,
+        shares: 2100, buyPrice: 9.355, markPrice: 9.48, stop: 8.71, target: 10.21,
         why: "Bouncing toward its 50-day SMA ($9.43), up about 2% on the day."
       },
       {
         ticker: "BTG",
         boughtLabel: "Mon, Dec 21, 2026 · ~1:50 PM ET",
         boughtSort: "2026-12-21T13:50",
-        shares: 4000, buyPrice: 4.87, markPrice: 4.84, stop: 4.55, target: 5.29,
+        shares: 4000, buyPrice: 4.87, markPrice: 4.89, stop: 4.55, target: 5.29,
         why: "Just below its 50-day SMA ($4.92), with gold-miner strength."
       }
     ],
@@ -1697,9 +1864,9 @@
   }
   // Unrealized P&L % vs Base Cost (Jeff, Dec 23, 2026): the
   // percentage shown under each Assets P&L dollar figure, e.g.
-  // NU +$210.00 on a $19,470.00 base = (+1.08%); OWL +$304.50 /
-  // $19,645.50 = (+1.55%); BTG -$120.00 / $19,480.00 = (-0.62%);
-  // positions total +$394.50 / $58,595.50 invested = (+0.67%).
+  // NU +$390.00 on a $19,470.00 base = (+2.00%); OWL +$262.50 /
+  // $19,645.50 = (+1.34%); BTG +$80.00 / $19,480.00 = (+0.41%);
+  // positions total +$732.50 / $58,595.50 invested = (+1.25%).
   // Signed like the dollars; rounding is checked first so a tiny
   // loss never displays as (-0.00%). No base cost, no percentage.
   function fmtPnlPct(pnl, baseCost){
@@ -1716,7 +1883,7 @@
   // Each row shows only this small ⓘ button; hovering, focusing, or
   // tapping it shows the exact reason text in the shared tooltip
   // (wired up after renderPaperTrades below). Used in Order History
-  // (All / Open / Filled), the Sold table, Transaction History, and
+  // (All / Bought), the Sold table, Transaction History, and
   // the Performance open-positions list, for current and future
   // orders alike.
   function escapeAttr(s){
@@ -1731,8 +1898,9 @@
       'aria-describedby="reasonTip">&#9432;</button>';
   }
 
-  // Order History filter state: "all" (default), "open", "filled",
-  // or "sold", set by the Show dropdown next to the Order History
+  // Order History filter state: "all" (default), "bought", or
+  // "sold" (no "open" -- market-price buys, no pending orders),
+  // set by the Show dropdown next to the Order History
   // heading. See renderOrders() for what each value keeps.
   // allOrders is every order, newest first, rebuilt by
   // renderPaperTrades(); renderOrders() draws the count line and the
@@ -1742,7 +1910,7 @@
 
   function renderPaperTrades(){
     var invested = 0, unrealized = 0, realized = 0;
-    PAPER_TRADES.open.forEach(function(p){
+    PAPER_TRADES.holdings.forEach(function(p){
       invested += p.shares * p.buyPrice;
       var mark = (typeof p.markPrice === "number") ? p.markPrice : p.buyPrice;
       unrealized += p.shares * (mark - p.buyPrice);
@@ -1753,17 +1921,17 @@
     var cash = PAPER_TRADES.capital - invested + realized;
     var accountValue = PAPER_TRADES.capital + realized + unrealized;
     // "%" in Assets (Jeff, Dec 23, 2026) is percent of the TOTAL
-    // account (positions + cash, $100,394.50 at the Dec 22 close),
+    // account (positions + cash, $100,732.50 at the Dec 23 close),
     // not P&L % and not % of starting capital.
     function pctOfAccount(v){
       return accountValue ? (v / accountValue * 100).toFixed(2) + "%" : "—";
     }
     // Account Total on top of Assets (Jeff, Dec 23, 2026):
-    // "Account Total $100,394.50 (+0.39%)" above the Currently
+    // "Account Total $100,732.50 (+0.73%)" above the Currently
     // Holding table. This % is different from the table's "%"
     // column: it is the total return vs the $100,000 starting
-    // capital -- accountValue / capital - 1 (Dec 22 close:
-    // 100,394.50 / 100,000 - 1 = +0.3945%, shown +0.39%).
+    // capital -- accountValue / capital - 1 (Dec 23 close:
+    // 100,732.50 / 100,000 - 1 = +0.7325%, shown +0.73%).
     // Signed and colored by sign: positive (or zero) green,
     // negative red, so a future losing mark flips to e.g.
     // (-1.23%) in red with no other change. Rounding is checked
@@ -1790,8 +1958,8 @@
     // with "Base Cost" = shares x buy price in total dollars
     // (Jeff, Dec 23, 2026 — replacing the per-share Buy price
     // column; the buy price itself still shows in Orders /
-    // Filled Price), each position's market value (shares x
-    // Dec 22 close), and "%" = market value as a percent of the
+    // Bought Price), each position's market value (shares x
+    // Dec 23 close), and "%" = market value as a percent of the
     // total account, next to Unrealized P&L, then cash and the
     // account total. Nothing else is in that view.
     // Check Base Cost: NU 1,500 x $12.98 = $19,470.00;
@@ -1801,26 +1969,26 @@
     // (Jeff, Dec 23, 2026) so those columns are narrower (14%
     // each in the CSS) and leave room for a new column; the
     // values themselves are unchanged.
-    // Check market value: NU 1,500 x $13.12 = $19,680.00 (19.60%
-    // of account); OWL 2,100 x $9.50 = $19,950.00 (19.87%);
-    // BTG 4,000 x $4.84 = $19,360.00 (19.28%); positions total
-    // $58,990.00 (58.76%) + cash $41,404.50 (41.24%) = account
-    // $100,394.50 (100.00%).
+    // Check market value: NU 1,500 x $13.24 = $19,860.00 (19.72%
+    // of account); OWL 2,100 x $9.48 = $19,908.00 (19.76%);
+    // BTG 4,000 x $4.89 = $19,560.00 (19.42%); positions total
+    // $59,328.00 (58.90%) + cash $41,404.50 (41.10%) = account
+    // $100,732.50 (100.00%).
     // Unrealized P&L also shows its % vs Base Cost on a second
-    // line (Jeff, Dec 23, 2026, fmtPnlPct above): NU +$210.00
-    // (+1.08%), OWL +$304.50 (+1.55%), BTG -$120.00 (-0.62%),
-    // positions total +$394.50 (+0.67% on $58,595.50 invested).
+    // line (Jeff, Dec 23, 2026, fmtPnlPct above): NU +$390.00
+    // (+2.00%), OWL +$262.50 (+1.34%), BTG +$80.00 (+0.41%),
+    // positions total +$732.50 (+1.25% on $58,595.50 invested).
     // The "%" column stays % of total account, separate.
     var positionsValue = 0;
-    var holdingsHtml = '<table class="pt-table holdings-table"><caption>Currently holding, marked to the Tue Dec 22, 2026 close</caption>' +
+    var holdingsHtml = '<table class="pt-table holdings-table"><caption>Currently holding, marked Wed Dec 23, 2026 4:00 PM ET close</caption>' +
       '<thead><tr><th scope="col">Ticker</th><th scope="col">Shares</th>' +
       '<th scope="col">Base<br>Cost</th><th scope="col">Current Price</th>' +
       '<th scope="col">Market<br>Value</th><th scope="col">Unrealized P&amp;L</th>' +
       '<th scope="col" title="Percent of total account">%</th></tr></thead><tbody>';
-    if (!PAPER_TRADES.open.length) {
-      holdingsHtml += '<tr><td class="empty-note" colspan="7">No open positions right now — the account is all cash.</td></tr>';
+    if (!PAPER_TRADES.holdings.length) {
+      holdingsHtml += '<tr><td class="empty-note" colspan="7">No holdings right now — the account is all cash.</td></tr>';
     }
-    PAPER_TRADES.open.forEach(function(p){
+    PAPER_TRADES.holdings.forEach(function(p){
       var mark = (typeof p.markPrice === "number") ? p.markPrice : p.buyPrice;
       var marketValue = p.shares * mark;
       var baseCost = p.shares * p.buyPrice;
@@ -1849,8 +2017,8 @@
     // Footer (Jeff, Dec 23, 2026): Cash is the next line after
     // Positions total, inside the same table, so its % of total
     // account aligns in the % column; Account total follows.
-    // Check: positions $58,990.00 (58.76%) + cash $41,404.50
-    // (41.24%) = account $100,394.50 (100.00%). Cash and the
+    // Check: positions $59,328.00 (58.90%) + cash $41,404.50
+    // (41.10%) = account $100,732.50 (100.00%). Cash and the
     // account total have no separate unrealized P&L (em dash) --
     // the positions-total row already carries it.
     holdingsHtml += '</tbody><tfoot><tr class="positions-total">' +
@@ -1871,21 +2039,18 @@
       '</tr></tfoot></table>';
     document.getElementById('holdingsTable').innerHTML = holdingsHtml;
 
-    // Order History: one row per order — a BUY for every position ever
-    // opened, plus a SELL for every finished (sold) trade — newest
-    // first. Orders placed at the same time keep their listed order.
-    // Every order logged here has executed, so each one carries
-    // filled:true; that is what the Filled filter keeps. A future
-    // pending/unfilled order would be logged with filled:false.
-    // Status wording in the tables is Open (position still held) or
-    // Sold (position finished).
+    // Order History: one row per executed order, newest first --
+    // a BUY (status "Bought") for every holding and every finished
+    // trade, plus a SELL (status "Sold") for every finished trade.
+    // Orders placed at the same time keep their listed order.
+    // Buys are at market price; there is no Open/pending state.
     var orders = [];
-    PAPER_TRADES.open.forEach(function(p){
+    PAPER_TRADES.holdings.forEach(function(p){
       orders.push({
         sort: p.boughtSort || "", seq: orders.length, side: "BUY",
         when: p.boughtLabel, ticker: p.ticker, shares: p.shares,
         price: p.buyPrice, stop: p.stop, target: p.target,
-        status: "Open", statusClass: "open", filled: true, why: p.why
+        status: "Bought", statusClass: "bought", executed: true, why: p.why
       });
     });
     PAPER_TRADES.closed.forEach(function(t){
@@ -1893,13 +2058,13 @@
         sort: t.boughtSort || "", seq: orders.length, side: "BUY",
         when: t.boughtLabel, ticker: t.ticker, shares: t.shares,
         price: t.buyPrice, stop: t.stop, target: t.target,
-        status: "Sold", statusClass: "sold", filled: true, why: t.why
+        status: "Bought", statusClass: "bought", executed: true, why: t.why
       });
       orders.push({
         sort: t.soldSort || "", seq: orders.length, side: "SELL",
         when: t.soldLabel, ticker: t.ticker, shares: t.shares,
         price: t.sellPrice, stop: null, target: null,
-        status: "Sold", statusClass: "sold", filled: true, why: t.sellWhy,
+        status: "Sold", statusClass: "sold", executed: true, why: t.sellWhy,
         pnl: t.shares * (t.sellPrice - t.buyPrice)
       });
     });
@@ -1917,18 +2082,16 @@
   }
 
   // Draw the Order History count line and table for the current
-  // filter:
-  //   "open"   buy orders whose position is still open (status Open);
-  //   "filled" every executed/filled order — all buys, plus sells
-  //            once they have executed;
-  //   "sold"   sell orders only (side SELL), so the BUY row of a
-  //            finished trade does not appear here even though its
-  //            status reads Sold;
-  //   "all"    everything.
+  // filter (Jeff, Dec 23, 2026):
+  //   "bought" buy orders only -- the 3 Dec 21 buys NU/OWL/BTG
+  //            (count line: "3 bought orders");
+  //   "sold"   sell orders only (none yet), so the BUY row of a
+  //            finished trade does not appear here;
+  //   "all"    every order, buys and sells.
+  // No "open": buys are at market price, no pending orders.
   function renderOrders(){
     var orders = allOrders.filter(function(o){
-      if (orderFilter === "open") return o.status === "Open";
-      if (orderFilter === "filled") return o.filled === true;
+      if (orderFilter === "bought") return o.side === "BUY";
       if (orderFilter === "sold") return o.side === "SELL";
       return true;
     });
@@ -1944,13 +2107,13 @@
       (orderFilter === "sold"
         ? (orders.length
             ? ' · newest first.'
-            : ' — <strong>no sells yet</strong>, every position is still open.')
+            : ' — <strong>no sells yet</strong>.')
         : (orderFilter === "all" ? "" : ' of ' + allOrders.length + ' total') + ' · ' +
-          buyCount + ' buy' + (buyCount === 1 ? "" : "s") + ', ' +
-          sellCount + ' sell' + (sellCount === 1 ? "" : "s") +
-          (orderFilter === "all" && sellCount === 0
-            ? ' — <strong>no sells yet</strong>, every position is still open' : '') +
-          ' · newest first.');
+            buyCount + ' buy' + (buyCount === 1 ? "" : "s") + ', ' +
+            sellCount + ' sell' + (sellCount === 1 ? "" : "s") +
+            (orderFilter === "all" && sellCount === 0
+              ? ' — <strong>no sells yet</strong>' : '') +
+            ' · newest first.');
 
     // Sold view (Jeff, Dec 23, 2026: "When I click Sold, you should
     // display sold stocks"): its own sold-stocks table — ticker,
@@ -1966,7 +2129,7 @@
         '<th scope="col" class="when">Date &amp; time (ET)</th>' +
         '<th scope="col">P&amp;L</th></tr></thead><tbody>';
       if (!orders.length) {
-        soldHtml += '<tr><td class="empty-note" colspan="6"><strong>No sold stocks yet</strong> — no sells yet, every position is still open. Sold stocks will appear here with their sell price, amount, date/time, and P&amp;L.</td></tr>';
+        soldHtml += '<tr><td class="empty-note" colspan="6"><strong>No sold stocks yet</strong> — no sells yet, every bought stock is still held. Sold stocks will appear here with their sell price, amount, date/time, and P&amp;L.</td></tr>';
       }
       orders.forEach(function(o){
         soldHtml += '<tr>' +
@@ -1984,39 +2147,38 @@
       return;
     }
 
-    // Filled view (Jeff, Dec 23, 2026: "I need filled price when a
-    // user click Filled"): its own filled-transactions table with a
-    // clearly labeled Filled Price column — the price each order
-    // actually filled at (NU $12.98, OWL $9.355, BTG $4.87) — plus
-    // ticker, shares, amount, date/time, and status "Filled · Open"
-    // (Filled = execution state, Open/Sold = position state). The
+    // Bought view (Jeff, Dec 23, 2026: dropdown is
+    // All / Bought / Sold): its own bought-stocks table with a
+    // clearly labeled Bought Price column — the price each buy
+    // was bought at (NU $12.98, OWL $9.355, BTG $4.87) — plus
+    // ticker, shares, amount, date/time, and status "Bought"
+    // (holdings are in Assets). The
     // reason sentence stays behind the ⓘ hoverover marker.
-    if (orderFilter === "filled") {
-      var filledHtml = '<table class="pt-table filled-table"><caption>Filled transactions — every executed order with its filled price, newest first</caption>' +
+    if (orderFilter === "bought") {
+      var boughtHtml = '<table class="pt-table bought-table"><caption>Bought stocks — every buy with its bought price, newest first</caption>' +
         '<thead><tr><th scope="col">Ticker</th><th scope="col">Shares</th>' +
-        '<th scope="col">Filled Price</th><th scope="col">Amount</th>' +
+        '<th scope="col">Bought Price</th><th scope="col">Amount</th>' +
         '<th scope="col" class="when">Date &amp; time (ET)</th>' +
         '<th scope="col">Status</th></tr></thead><tbody>';
       if (!orders.length) {
-        filledHtml += '<tr><td class="empty-note" colspan="6">No filled orders yet.</td></tr>';
+        boughtHtml += '<tr><td class="empty-note" colspan="6">No bought stocks yet.</td></tr>';
       }
       orders.forEach(function(o){
-        filledHtml += '<tr>' +
+        boughtHtml += '<tr>' +
           '<td class="ticker">' + o.ticker +
             '<br><span class="side-badge ' + o.side.toLowerCase() + '">' + o.side + '</span></td>' +
           '<td class="shares" data-label="Shares">' + o.shares.toLocaleString('en-US') + '</td>' +
-          '<td class="filled-price" data-label="Filled Price">' + fmtPrice(o.price) + '</td>' +
+          '<td class="bought-price" data-label="Bought Price">' + fmtPrice(o.price) + '</td>' +
           '<td class="amount" data-label="Amount">' + fmtUSD(o.shares * o.price) + '</td>' +
           '<td class="when" data-label="Date &amp; time (ET)">' + o.when + '</td>' +
-          '<td class="reason" data-label="Status"><span class="status filled">Filled</span> · ' +
-            '<span class="status ' + o.statusClass + '">' + o.status + '</span>' +
+          '<td class="reason" data-label="Status"><span class="status bought">Bought</span>' +
             (typeof o.pnl === "number"
               ? ' · P&amp;L <span class="pnl ' + pnlClass(o.pnl) + '">' + fmtSignedUSD(o.pnl) + '</span>'
               : '') +
             ' ' + reasonBtn(o.ticker, o.side, o.why) + '</td>' +
           '</tr>';
       });
-      document.getElementById('orderHistory').innerHTML = filledHtml + '</tbody></table>';
+      document.getElementById('orderHistory').innerHTML = boughtHtml + '</tbody></table>';
       return;
     }
 
@@ -2028,28 +2190,17 @@
       '<th scope="col">Reason / Status</th></tr></thead><tbody>';
     if (!orders.length) {
       // Plain empty state for the chosen filter, never a blank table.
-      var emptyNote = orderFilter === "sold"
-        ? 'No sold stocks yet — no sells yet, every position is still open.'
-        : orderFilter === "open"
-          ? 'No open orders right now.'
-          : orderFilter === "filled"
-            ? 'No filled orders yet.'
-            : 'No orders yet — each buy and sell will be logged here with its date, time, price, and reason.';
+      var emptyNote =
+        'No orders yet — each buy and sell will be logged here with its date, time, price, and reason.';
       orderHtml += '<tr><td class="empty-note" colspan="8">' + emptyNote + '</td></tr>';
     }
     orders.forEach(function(o){
       var stopTarget = (typeof o.stop === "number" && typeof o.target === "number")
         ? '<span class="stop">' + fmtPrice(o.stop) + '</span> / <span class="target">' + fmtPrice(o.target) + '</span>'
         : '\u2014';
-      // In the Filled view each transaction is displayed AS filled:
-      // the status reads "Filled · Open" (or "Filled · Sold" for a
-      // finished trade) — Filled is the order's execution state,
-      // Open/Sold is the position's state. Without the Filled label
-      // the rows looked identical to All/Open and read as not
-      // filled at all (Jeff, Dec 23, 2026).
-      var reason = (orderFilter === "filled" && o.filled === true
-          ? '<span class="status filled">Filled</span> · '
-          : '') +
+      // Status is "Bought" for buys and "Sold" for sells
+      // (market price; no Open/pending state in the dropdown).
+      var reason =
         '<span class="status ' + o.statusClass + '">' + o.status + '</span>' +
         (typeof o.pnl === "number"
           ? ' · P&amp;L <span class="pnl ' + pnlClass(o.pnl) + '">' + fmtSignedUSD(o.pnl) + '</span>'
@@ -2071,48 +2222,51 @@
     document.getElementById('orderHistory').innerHTML = orderHtml + '</tbody></table>';
   }
 
-  // History view: ALL transaction history — the same orders as
-  // Order History, but chronological (oldest first, so the account
-  // reads top to bottom) and without the stop/target column; the
-  // reason sentence is behind the ⓘ hoverover marker in the Status
-  // cell. P&L is shown for sells; buys show — (their P&L is not
-  // realized until they are sold).
+  // History view: one single transactions list, chronological
+  // oldest first (reverted Dec 23, 2026 -- Jeff: "No, that's
+  // not what I mean, revert it back" -- after the BOUGHT / SOLD
+  // two-section layout). Every executed buy and sell in one
+  // table: date & time, ticker, shares, price, amount,
+  // status ("Bought" / "Sold"; no Buy/Sell column -- redundant
+  // with Status, Jeff Dec 23, 2026), and P&L (em dash for
+  // buys; realized P&L for sells). The reason sentence stays
+  // behind the \u24d8 hoverover marker, as in Orders.
   function renderTransactions(){
-    var txs = allOrders.slice().sort(function(a, b){
+    var txs = allOrders.filter(function(o){ return o.executed === true; })
+      .sort(function(a, b){
       if (a.sort !== b.sort) return a.sort < b.sort ? -1 : 1;
       return a.seq - b.seq;
     });
-    var buyCount = txs.filter(function(o){ return o.side === "BUY"; }).length;
-    var sellCount = txs.length - buyCount;
+    var buys = txs.filter(function(o){ return o.side === "BUY"; });
+    var sells = txs.filter(function(o){ return o.side === "SELL"; });
     document.getElementById('transactionMeta').innerHTML =
       '<strong>' + txs.length + ' transaction' + (txs.length === 1 ? "" : "s") +
-      '</strong> · ' + buyCount + ' buy' + (buyCount === 1 ? "" : "s") + ', ' +
-      sellCount + ' sell' + (sellCount === 1 ? "" : "s") +
-      (sellCount === 0 ? ' — <strong>no sells yet</strong>, every position is still open' : '') +
-      ' · chronological, oldest first.';
+      '</strong> \u00b7 ' + buys.length + ' buy' + (buys.length === 1 ? "" : "s") +
+      ', ' + sells.length + ' sell' + (sells.length === 1 ? "" : "s") +
+      (sells.length === 0 ? ' \u2014 <strong>no sells yet</strong>, every bought stock is still held' : '') +
+      ' \u00b7 chronological, oldest first.';
+
     var txHtml = '<table class="pt-table order-table tx-table"><caption>All transaction history, chronological</caption>' +
       '<thead><tr><th scope="col" class="when">Date &amp; time (ET)</th>' +
-      '<th scope="col">Buy/Sell</th><th scope="col">Ticker</th>' +
+      '<th scope="col">Ticker</th>' +
       '<th scope="col">Shares</th><th scope="col">Price</th>' +
       '<th scope="col">Amount</th><th scope="col">Status</th>' +
       '<th scope="col">P&amp;L</th></tr></thead><tbody>';
     if (!txs.length) {
-      txHtml += '<tr><td class="empty-note" colspan="8">No transactions yet — each buy and sell will be logged here with its date, time, and price.</td></tr>';
+      txHtml += '<tr><td class="empty-note" colspan="7">No transactions yet \u2014 each buy and sell will be logged here with its date, time, price, and status.</td></tr>';
     }
     txs.forEach(function(o){
-      var pnlCell = (typeof o.pnl === "number")
-        ? '<td class="tx-pnl ' + pnlClass(o.pnl) + '" data-label="P&amp;L">' + fmtSignedUSD(o.pnl) + '</td>'
-        : '<td class="tx-pnl zero" data-label="P&amp;L">\u2014</td>';
       txHtml += '<tr>' +
         '<td class="when" data-label="Date &amp; time (ET)">' + o.when + '</td>' +
-        '<td class="side" data-label="Buy/Sell"><span class="side-badge ' + o.side.toLowerCase() + '">' + o.side + '</span></td>' +
         '<td class="ticker">' + o.ticker + '</td>' +
         '<td class="shares" data-label="Shares">' + o.shares.toLocaleString('en-US') + '</td>' +
         '<td class="price" data-label="Price">' + fmtPrice(o.price) + '</td>' +
         '<td class="amount" data-label="Amount">' + fmtUSD(o.shares * o.price) + '</td>' +
-        '<td class="reason" data-label="Status"><span class="status ' + o.statusClass + '">' + o.status + '</span> ' +
-        reasonBtn(o.ticker, o.side, o.why) + '</td>' +
-        pnlCell +
+        '<td class="status-cell" data-label="Status"><span class="status ' + o.statusClass + '">' + o.status + '</span> ' +
+          reasonBtn(o.ticker, o.side, o.why) + '</td>' +
+        '<td class="tx-pnl ' + (typeof o.pnl === "number" ? pnlClass(o.pnl) : "zero") +
+          '" data-label="P&amp;L">' +
+          (typeof o.pnl === "number" ? fmtSignedUSD(o.pnl) : '\u2014') + '</td>' +
         '</tr>';
     });
     document.getElementById('transactionHistory').innerHTML = txHtml + '</tbody></table>';
@@ -2206,7 +2360,7 @@
     window.addEventListener('scroll', positionTip, true);
   })();
 
-  // Show dropdown (All / Open / Filled / Sold): re-draw the count line and
+  // Show dropdown (All / Bought / Sold): re-draw the count line and
   // table rows for the chosen status. All is the default on page
   // load, and leaving the Orders view resets back to All (see
   // setView), so the full dashboard always lists every order.
