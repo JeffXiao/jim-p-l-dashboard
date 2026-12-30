@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  transaction.xml — Historic transaction record for the P&L Dashboard
+  paper portfolio (Jeff and Jim). Created Dec 30, 2026 at Jeff's request.
+
+  This file is the historic record mirror. The dashboard itself loads
+  data.js at runtime (PL_DATA.transactionLog); keep the two in sync:
+  every trade logged in data.js also gets an entry here, and vice versa.
+  Source of truth for the entries below: the paper trade log
+  (paper-swing-trade-log.md), cross-checked against data.js.
+
+  HOW TO ADD A FUTURE TRANSACTION
+  - Copy a <transaction> block, give it the next sequential id, and
+    append it inside <transactions> in chronological order.
+  - BUY:  type="BUY", status="open" while held. Fill date, time,
+    timezone, ticker, shares, price, amount (= shares x price),
+    stop, target (omit or leave empty if none, e.g. cash sweep),
+    and <reason> with why it was bought.
+  - SELL: type="SELL", status="closed". Same fields, plus
+    <realizedPnl> for the closed position and the sell reason.
+    Also update the matching BUY entry's status to "closed".
+  - Cash-equivalent holdings (SGOV sweep): cashEquivalent="true",
+    no stop/target; distributions, when paid, are recorded as
+    type="INCOME" entries.
+  - Never invent prices: use the verified market price at the check
+    that made the decision, with its date/time in ET.
+-->
+<portfolio>
+  <account>
+    <name>P&amp;L Dashboard paper portfolio</name>
+    <owner>Jeff and Jim</owner>
+    <type>paper</type>
+    <capital currency="USD">100000</capital>
+    <started>2026-12-21</started>
+    <realizedPnl currency="USD">0</realizedPnl>
+    <note>Paper money only; separate from Jeff's locked real ETF portfolio. No sells yet as of Dec 30, 2026; all four transactions below are open buys.</note>
+  </account>
+
+  <transactions>
+    <transaction id="1" type="BUY" status="open">
+      <date>2026-12-21</date>
+      <time approximate="true">13:50</time>
+      <timezone>America/New_York</timezone>
+      <ticker>NU</ticker>
+      <shares>1500</shares>
+      <price currency="USD">12.98</price>
+      <amount currency="USD">19470.00</amount>
+      <stop currency="USD">12.20</stop>
+      <target currency="USD">14.02</target>
+      <atr currency="USD">0.52</atr>
+      <reason>Reclaimed 50-day SMA $12.89, up on the day.</reason>
+    </transaction>
+
+    <transaction id="2" type="BUY" status="open">
+      <date>2026-12-21</date>
+      <time approximate="true">13:50</time>
+      <timezone>America/New_York</timezone>
+      <ticker>OWL</ticker>
+      <shares>2100</shares>
+      <price currency="USD">9.355</price>
+      <amount currency="USD">19645.50</amount>
+      <stop currency="USD">8.71</stop>
+      <target currency="USD">10.21</target>
+      <atr currency="USD">0.43</atr>
+      <reason>Bouncing toward 50-day SMA $9.43, up about 2% on the day.</reason>
+    </transaction>
+
+    <transaction id="3" type="BUY" status="open">
+      <date>2026-12-21</date>
+      <time approximate="true">13:50</time>
+      <timezone>America/New_York</timezone>
+      <ticker>BTG</ticker>
+      <shares>4000</shares>
+      <price currency="USD">4.87</price>
+      <amount currency="USD">19480.00</amount>
+      <stop currency="USD">4.55</stop>
+      <target currency="USD">5.29</target>
+      <atr currency="USD">0.21</atr>
+      <reason>Just below 50-day SMA $4.92, gold-miner strength.</reason>
+    </transaction>
+
+    <transaction id="4" type="BUY" status="open" cashEquivalent="true">
+      <date>2026-12-28</date>
+      <time approximate="true">09:42</time>
+      <timezone>America/New_York</timezone>
+      <ticker>SGOV</ticker>
+      <shares>412</shares>
+      <price currency="USD">100.3737</price>
+      <amount currency="USD">41353.96</amount>
+      <stop></stop>
+      <target></target>
+      <reason>Idle-cash sweep into SGOV (iShares 0-3 Month Treasury Bond ETF) per Jeff's Dec 26, 2026 instruction. Cash-equivalent holding: not counted toward the max 5 stock positions, no stop/target; residual cash $50.54.</reason>
+    </transaction>
+  </transactions>
+</portfolio>
