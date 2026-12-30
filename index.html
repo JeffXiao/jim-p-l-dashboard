@@ -82,7 +82,7 @@
   /* Rate of return (below Profit/Loss in Performance): cumulative return % of
      the paper account vs common indexes, broker-style (Jeff,
      Dec 23, 2026). Chart is inline SVG drawn by renderReturnChart()
-     from the RETURN_POINTS / INDEX_SERIES data in the script. */
+     from PL_DATA.performance in the DATA section. */
   .ror{padding:22px 20px 4px}
   .ror h2{font-size:24px;line-height:1.15;font-weight:800;margin:0 0 6px;letter-spacing:.1px}
   /* Heading value (Jeff, Dec 23, 2026): "Rate of return +0.73%"
@@ -103,7 +103,7 @@
      as in Jeff's screenshot (Dec 23, 2026): plain labels separated
      by thin dividers, the selected range boxed. Clicking one
      re-renders the chart and heading % for that window via
-     renderReturnChart() in the script. */
+     renderReturnChart() in the UI section. */
   .ror-range{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin:14px 0 2px}
   .ror-range-btn{
     background:none;border:1.5px solid transparent;border-radius:8px;
@@ -696,7 +696,7 @@
      negative -- same sign coloring as Profit/Loss and the chart
      hover values. Label sits above the figure so the dollar
      amount and % always share one line at phone width. Values
-     are rendered by renderPaperTrades() from the same
+     are rendered by the UI section from the same
      accountValue as the table footer, so top and bottom can
      never disagree. */
   .account-total-top{
@@ -861,138 +861,62 @@
 </head>
 <body data-view="assets">
 <div class="app">
-  <!-- Top navigation - exactly as in screenshot -->
+  <!-- Top navigation. Views: Assets / Performance / Orders /
+       Watchlist / History / Strategy. Every value below the tabs is
+       rendered by the UI section of the script from PL_DATA (the
+       DATA section); this markup is structure only. -->
   <nav class="top-tabs" aria-label="Account sections">
     <button class="tab active" type="button" aria-current="page" data-view-btn="assets">Assets</button>
     <button class="tab" type="button" data-view-btn="performance">Performance</button>
-    <button class="tab" type="button" id="ordersTab" data-view-btn="orders">Orders(4)</button>
+    <button class="tab" type="button" id="ordersTab" data-view-btn="orders">Orders</button>
     <button class="tab" type="button" data-view-btn="watchlist">Watchlist</button>
     <button class="tab" type="button" data-view-btn="history">History</button>
     <button class="tab" type="button" data-view-btn="strategy">Strategy</button>
   </nav>
 
-  <!-- Assets view: Account Total on top, then Currently Holding
-       — the open positions table (shares, Base Cost = shares x
-       buy price, Current Price, market value, unrealized P&L,
-       % of account; stop/target is the ticker hoverover) plus
-       cash and the account total in its footer.
-       Rendered from PAPER_TRADES in the script, so it can never
-       disagree with the Paper Swing Trades section. -->
+  <!-- Assets: Account Total on top, then Currently Holding. -->
   <section class="holdings" data-views="assets" aria-labelledby="holdingsTitle">
-    <!-- Account Total on top (Jeff, Dec 23, 2026): above the
-         Currently Holding table, with the signed total-return %
-         vs the $100,000 start in color -- (+0.84%) green here,
-         red if it ever goes negative. The table footer keeps its
-         Positions total / Cash / Account total rows as they are.
-         renderPaperTrades() fills these spans from the same
-         accountValue as that footer. -->
     <div class="account-total-top">
       <div class="label">Account Total</div>
-      <div class="value"><span id="accountTotalTopValue">$100,202.18</span> <span class="pct pos" id="accountTotalTopPct">(+0.20%)</span></div>
+      <div class="value"><span id="accountTotalTopValue">&mdash;</span> <span class="pct pos" id="accountTotalTopPct"></span></div>
     </div>
     <div class="paper-head">
       <h2 id="holdingsTitle">Currently Holding</h2>
-      <span class="watchlist-date">Dec 29, 2026 · ~12:30 PM ET</span>
+      <span class="watchlist-date" id="holdingsDatePill"></span>
     </div>
-    <p class="holdings-meta">Marked <strong>Tue, Dec 29, 2026 ~12:30 PM ET</strong> (Finnhub ~12:28&ndash;12:30 PM ET) &middot; hold legacy NU/OWL/BTG, no trades. Stock positions $58,791.00 + <strong>SGOV</strong> $41,360.64 (cash equivalent, not counted toward max 5 stock positions, no stop/target) + residual cash $50.54 = account $100,202.18.</p>
+    <p class="holdings-meta" id="holdingsMeta"></p>
     <div class="day-card" id="holdingsTable"></div>
   </section>
 
-  <!-- Profit / Loss summary: real paper swing trial figures,
-       marked Tue Dec 29, 2026 ~12:30 PM ET (midday check).
-       Profit = open stock winners NU +$97.50 + OWL +$378.00
-       = +$475.50; Loss = open stock loser BTG -$280.00
-       (SGOV cash sweep +$6.68 shows in its Assets holding row).
-       Stock unrealized +$195.50; SGOV unrealized +$6.68;
-       realized $0. Day P&L Dec 29 vs Dec 28 close: -$641.80.
-       Percentages are of the $100,000 starting account:
-       +$475.50 = +0.48%, -$280.00 = -0.28%. -->
-  <!-- Rate of return: cumulative return % of the paper account,
-       one node per trading day (Jeff, Dec 29, 2026 -- no
-       intraday duplicate points): Dec 21, 2026 $100,000 =
-       0.00% origin; Dec 22 close $100,394.50 = +0.39%;
-       Dec 23 close $100,732.50 = +0.73%; Dec 24 close
-       $101,279.50 = +1.28%; Dec 28 close $100,843.98 =
-       +0.84%; Dec 29 latest mark $100,202.18 = +0.20%
-       (day not yet closed). Vs the common indexes, each
-       starting at 0.00% on Dec 21, 2026 -- the same origin
-       as the account line -- with each later daily point the
-       % change from its Dec 21, 2026 close. Drawn by
-       renderReturnChart() from the data arrays in the script;
-       future days append one account point per day there.
-       Index levels by day, Dec 21 -> 22 -> 23 -> 24 -> 28
-       -> 29 (latest): DJIA 49,799.83 -> 49,781.23 ->
-       50,106.46 -> 50,539.15 -> 50,481.92 -> 50,411.75;
-       NASDAQ Composite 25,017.28 -> 24,745.98 -> 25,028.96
-       -> 25,187.15 -> 25,090.63 -> 24,978.26; S&P 500
-       7,349.16 -> 7,318.07 -> 7,378.44 -> 7,430.93 ->
-       7,418.97 -> 7,390.29; Russell 2000 2,695.66 ->
-       2,676.87 -> 2,688.78 -> 2,701.40 -> 2,692.19 ->
-       2,686.03. -->
+  <!-- Performance: Profit/Loss summary + Rate of return chart.
+       One chart node per trading day; every index line starts at
+       0.00% on the account's first day (same origin as the account
+       line); exact values live in the chart tooltip only. -->
   <div data-views="performance" hidden>
   <div class="summary">
     <div>
       <div class="label">Profit</div>
-      <div class="value profit">+$475.50 <span class="pct pos">(+0.48%)</span></div>
-      <div class="sub">Open winners: NU + OWL</div>
+      <div class="value profit" id="profitValue">&mdash;</div>
+      <div class="sub" id="profitSub"></div>
     </div>
     <div>
       <div class="label">Loss</div>
-      <div class="value loss">-$280.00 <span class="pct neg">(-0.28%)</span></div>
-      <div class="sub">Open loser: BTG</div>
+      <div class="value loss" id="lossValue">&mdash;</div>
+      <div class="sub" id="lossSub"></div>
     </div>
   </div>
-  <p class="summary-note">
-    <strong>Paper swing trial</strong> · marked to market
-    <strong>Tue, Dec 29, 2026 ~12:30 PM ET</strong>
-    · hold legacy NU/OWL/BTG, no trades · day P&amp;L Dec 29 vs Dec 28 close
-    <strong>-$641.80</strong> · stock unrealized
-    <strong>+$195.50</strong>, SGOV unrealized +$6.68,
-    realized $0.00 · account
-    <strong>$100,202.18</strong> (+0.20%) from a $100,000 start.
-  </p>
+  <p class="summary-note" id="summaryNote"></p>
   </div>
 
   <section class="ror" data-views="performance" aria-labelledby="rorTitle" hidden>
-    <!-- Heading shows the cumulative return for the selected range
-         ("Rate of return +1.28%", green / red by sign); the full
-         sentence is the heading hoverover (hover / tap / focus,
-         ⓘ marker). Both update in renderReturnChart() when the
-         3M / 1Y / 2025 / YTD / Max range changes. -->
     <h2 id="rorTitle" class="wl-tip-wrap">
-      <button type="button" class="wl-tip-btn" aria-describedby="rorTitleTip" aria-expanded="false">Rate of return <span class="ror-heading-value" id="rorHeadingValue">+0.20%</span> <span class="wl-tip-icon" aria-hidden="true">&#9432;</span></button>
-      <span class="wl-tip" id="rorTitleTip" role="tooltip">Your account had a cumulative rate of return of +0.20% from Dec 21, 2026 to Dec 29, 2026.</span>
+      <button type="button" class="wl-tip-btn" aria-describedby="rorTitleTip" aria-expanded="false">Rate of return <span class="ror-heading-value" id="rorHeadingValue">&mdash;</span> <span class="wl-tip-icon" aria-hidden="true">&#9432;</span></button>
+      <span class="wl-tip" id="rorTitleTip" role="tooltip"></span>
     </h2>
     <details class="ror-calc">
       <summary>How is this calculated?</summary>
-      <p>
-        Cumulative return = account value &divide; $100,000 starting
-        capital &minus; 1, one point per trading day: Dec 21, 2026
-        $100,000.00 (0.00%), Dec 22 $100,394.50 (+0.39%),
-        Dec 23 $100,732.50 (+0.73%), Dec 24 $101,279.50
-        (+1.28%), Dec 28 $100,843.98 (+0.84%), Dec 29
-        $100,202.18 (+0.20%, latest mark &mdash; the day is not
-        yet closed). Each index line starts at 0.00% on
-        Dec 21, 2026, the same origin as the account line, and
-        each later daily point is its % change from its
-        Dec 21, 2026 close.
-        No deposits or
-        withdrawals, so no cash-flow adjustment is needed. Use
-        3M / 1Y / 2025 / YTD / Max to select a time range: the
-        account and each index are rebased to 0% at the first
-        point inside the selected window. The account started
-        Dec 21, 2026, so there is no account data before that
-        date. Hover, tap, or drag in the chart to see each
-        visible line's value at a date. Tap a chip below to show
-        or hide an index.
-      </p>
+      <p id="rorCalcText"></p>
     </details>
-    <!-- Time-range selector: 3M / 1Y / 2025 / YTD / Max. Selecting
-         a range filters and rebases the account and index lines to
-         that window and updates the heading % + hoverover (renderReturnChart in
-         the script). The account started Dec 21, 2026, so ranges
-         reaching back further currently show only Dec 21-29, 2026,
-         and 2025 shows an empty state — no invented history. -->
     <div class="ror-range" role="group" aria-label="Select time range">
       <button type="button" class="ror-range-btn" data-range="3M" aria-pressed="false">3M</button>
       <button type="button" class="ror-range-btn" data-range="1Y" aria-pressed="false">1Y</button>
@@ -1007,198 +931,29 @@
     <div class="ror-chips" id="rorChips"></div>
   </section>
 
-  <!-- Daily Watchlist: its own top Watchlist tab shows ONLY this
-       section. NOT in Assets (Jeff, Dec 23, 2026: keep
-       Assets clean).
-       Latest trading day only — no history (Jeff, Dec 23, 2026);
-       each new day replaces the single WATCHLIST_DAYS entry in
-       the script. Screening details are in the heading hoverover. -->
+  <!-- Watchlist: latest trading day only. Screening details are in
+       the heading hoverover. -->
   <section class="watchlist" data-views="watchlist" aria-labelledby="watchlistTitle" hidden>
     <div class="watchlist-head">
-      <!-- Hover / tap / focus the heading for the screening details
-           (screened date, data date, passing counts, criteria) —
-           filled from the latest day's metaHtml in the script. -->
       <h2 id="watchlistTitle" class="wl-tip-wrap">
         <button type="button" class="wl-tip-btn" aria-describedby="watchlistTip" aria-expanded="false">Daily Watchlist <span class="wl-tip-icon" aria-hidden="true">&#9432;</span></button>
         <span class="wl-tip" id="watchlistTip" role="tooltip"></span>
       </h2>
       <span class="watchlist-date" id="watchlistDate"></span>
     </div>
-    <div class="criteria" aria-label="Screening criteria">
-      <span><b>ATR% 4–5%</b> · ATR(14) / Close</span>
-      <span><b>Avg Volume &gt; 500,000</b> shares/day</span>
-      <span><b>SMA50 above price 0–10%</b> · price just below its 50-day SMA</span>
-    </div>
+    <div class="criteria" id="watchlistCriteria" aria-label="Screening criteria"></div>
     <div class="day-card" id="latestWatchlist"></div>
-    <p class="watchlist-note" id="watchlistNote">
-      Source: <a href="https://stockanalysis.com/stocks/screener/" target="_blank" rel="noopener noreferrer">StockAnalysis.com screener</a>.
-    </p>
+    <p class="watchlist-note" id="watchlistNote"></p>
   </section>
 
-  <!-- Paper Swing Trades strategy/check write-ups live ONLY in the
-       Strategy tab (Jeff, Dec 23, 2026: "Put that from Performance
-       in a new tab called Strategy" / "Delete that from
-       Performance"). Performance is Profit/Loss (top) +
-       Rate of return only — no check paragraphs, no intro text, no Open
-       positions, and no Order History there (Jeff, Dec 23, 2026:
-       "Dump that from Performance").
-       Jim decides buy/sell, Jeff audits.
-       Trades live in the PAPER_TRADES data in the script: buys
-       are at market price (no pending orders, no Open in the
-       Orders dropdown); append a buy to "holdings"; when a position
-       is sold, move it to "closed" with the
-       sell date/time, price, and reason. The summary and the Order
-       History table (every buy and sell, newest first) recompute
-       themselves from that data. -->
+  <!-- Strategy notes (check write-ups) and Orders share the paper
+       section shell; each shows only in its own view. Strategy
+       content is rendered from PL_DATA.strategy. -->
   <section class="paper" data-views="orders strategy" aria-labelledby="paperTitle" hidden>
-    <div data-views="strategy" hidden>
-    <div class="paper-head">
-      <h2 id="paperTitle">Paper Swing Trades</h2>
-      <span class="review-pill">Latest: Tue, Dec 29 · ~12:30 PM ET</span>
-    </div>
-    <p class="paper-meta">
-      <strong>Jim decides when to buy and when to sell; Jeff audits.</strong>
-      Paper money only — $100,000 virtual. Started Mon, Dec 21, 2026 at about
-      1:50 PM ET from today's watchlist (prices as of 1:47 PM ET). Every buy
-      and sell is logged below with its date and time.
-    </p>
-    <div class="paper-status" aria-label="Latest midday check">
-      <h3>Midday check — Tue, Dec 29, 2026 · ~12:30 PM ET</h3>
-      <p><strong>Hold legacy NU/OWL/BTG, no trades.</strong> Prices ~12:28&ndash;12:30 PM ET, Tue, Dec 29, 2026 (Finnhub). No stop or target hit, and no new orders today.</p>
-      <p><strong>Hold open stock positions:</strong> NU 1,500 @ $13.045 = $19,567.50 (+$97.50 unrealized, +0.50% vs entry $12.98; stop $12.20, target $14.02), OWL 2,100 @ $9.535 = $20,023.50 (+$378.00, +1.92% vs entry $9.355; stop $8.71, target $10.21), BTG 4,000 @ $4.80 = $19,200.00 (-$280.00, -1.44% vs entry $4.87; stop $4.55, target $5.29). BTG is the weakest &mdash; below its entry and its 50-day SMA, but still above its stop.</p>
-      <p><strong>SGOV cash sweep:</strong> 412 shares @ $100.3899 = $41,360.64, unrealized +$6.68 vs cost $100.3737/share (cash equivalent, not counted toward max 5 stock positions, no stop/target); residual cash $50.54.</p>
-      <p><strong>Totals:</strong> stock positions $58,791.00 (stock unrealized +$195.50) + SGOV $41,360.64 + residual cash $50.54 = account <strong>$100,202.18</strong> (+0.20% from the $100,000 start; -$641.80 vs the Dec 28 close of $100,843.98; realized P&amp;L $0.00).</p>
-      <p><strong>No new buy:</strong> watchlist at midday RIG $4.82 (50-day SMA $5.27), SOFI $12.86 (SMA $14.35), VG $11.735 (SMA $12.25), TSM $344.1976 (SMA $376.00), WU $5.915 (SMA $6.27) &mdash; all below their 50-day SMAs, and no buys before the Jan 4, 2027 80/20 transition.</p>
-    </div>
-    <div class="paper-status" aria-label="Earlier after-close check">
-      <h3>After-close check — Mon, Dec 28, 2026 · ~4:59 PM ET</h3>
-      <p><strong>Hold all, no trades.</strong> Closing prices Mon, Dec 28, 2026, 4:00 PM ET (Finnhub). No stop or target hit, and no new orders today after the close (the SGOV buy was already logged this morning).</p>
-      <p><strong>Hold open stock positions:</strong> NU 1,500 @ $13.23 = $19,845.00 (+$375.00 unrealized, +1.93% vs entry $12.98; stop $12.20, target $14.02), OWL 2,100 @ $9.56 = $20,076.00 (+$430.50, +2.19% vs entry $9.355; stop $8.71, target $10.21), BTG 4,000 @ $4.88 = $19,520.00 (+$40.00, +0.21% vs entry $4.87; stop $4.55, target $5.29).</p>
-      <p><strong>SGOV cash sweep:</strong> 412 shares @ $100.37 = $41,352.44, unrealized -$1.52 vs cost $41,353.96 (bought Dec 28, 2026 ~9:42 AM ET @ $100.3737; cash equivalent, not counted toward max 5 stock positions, no stop/target); residual cash $50.54.</p>
-      <p><strong>Totals:</strong> stock positions $59,441.00 (stock unrealized +$845.50) + SGOV $41,352.44 + residual cash $50.54 = account <strong>$100,843.98</strong> (+0.84% from the $100,000 start; day P&amp;L Dec 28 -$435.52 vs the Dec 24 close of $101,279.50; realized P&amp;L $0.00).</p>
-      <p><strong>No new buy:</strong> watchlist closed SOFI $13.15, VG $11.55, TSM $348.03, WU $6.02, LYFT $15.99 — all down or flat on the day and below their 50-day SMAs, so no buy-on-strength.</p>
-      <p><strong>Plan Tue, Dec 29:</strong> morning, midday, and after-close checks against stops, targets, and the 50-day SMAs. Closest candidate remains VG, trigger a reclaim/hold above $12.25. If a buy needs cash, sell enough whole SGOV shares first.</p>
-    </div>
-    <div class="paper-status" aria-label="Earlier midday check">
-      <h3>Midday check — Mon, Dec 28, 2026 · ~12:30 PM ET</h3>
-      <p><strong>Hold all, no trades.</strong> Watchlist all below their 50-day SMAs, no buy-on-strength.</p>
-      <p><strong>Hold open stock positions:</strong> NU 1,500 @ $13.195 (+$322.50 unrealized, +1.66% vs entry $12.98; stop $12.20, target $14.02), OWL 2,100 @ $9.515 (+$336.00, +1.71% vs entry $9.355; stop $8.71, target $10.21), BTG 4,000 @ $4.8601 (-$39.60, -0.20% vs entry $4.87; stop $4.55, target $5.29). No stop or target hit.</p>
-      <p><strong>SGOV cash sweep:</strong> 412 shares @ $100.3766 = $41,355.16, unrealized +$1.20 vs cost $41,353.96 (cash equivalent, not counted toward max 5 stock positions, no stop/target); residual cash $50.54.</p>
-      <p><strong>Totals:</strong> stock positions $59,214.40 (stock unrealized +$618.90) + SGOV $41,355.16 + residual cash $50.54 = account <strong>$100,620.10</strong> (+0.62% from the $100,000 start; realized P&amp;L $0.00).</p>
-    </div>
-    <div class="paper-status" aria-label="Earlier morning check">
-      <h3>Morning check — Mon, Dec 28, 2026 · ~9:42 AM ET</h3>
-      <p><strong>No new stock buy. Idle cash swept into SGOV.</strong> Watchlist at ~9:40–9:42 AM ET: SOFI $13.0751, VG $11.695, TSM $342.14, WU $6.012, LYFT $15.58 — only VG rose, but at $11.695 it is still about 4.5% below its 50-day SMA ($12.25), a bounce rather than a reclaim; SOFI, TSM, WU, and LYFT were down and below their SMAs. Closest candidate: VG, trigger a reclaim/hold above $12.25, rechecked at midday.</p>
-      <p><strong>Hold open stock positions:</strong> NU 1,500 @ $13.294 (+$471.00 unrealized; stop $12.20, target $14.02), OWL 2,100 @ $9.495 (+$294.00; stop $8.71, target $10.21), BTG 4,000 @ $4.82 (-$200.00; stop $4.55, target $5.29). No stop or target hit.</p>
-      <p><strong>SGOV cash sweep:</strong> bought <strong>412 shares @ $100.3737 = $41,353.96</strong> on Mon, Dec 28, 2026 at ~9:42 AM ET, leaving residual cash <strong>$50.54</strong>. SGOV (iShares 0-3 Month Treasury Bond ETF) is a cash-equivalent holding: it does not count toward the max 5 stock positions and has no stop/target. When a stock buy needs cash, sell enough whole SGOV shares first; when sale proceeds or SGOV distributions leave idle cash above $1,000, sweep it into whole SGOV shares at the next check. SGOV distributions are recorded as cash income when paid, then swept; SGOV gains/distributions count in account P&amp;L, stated separately from stock P&amp;L when practical.</p>
-      <p><strong>Totals:</strong> stock positions $59,160.50 + SGOV $41,353.96 + residual cash $50.54 = account <strong>$100,565.00</strong> (+0.57% from the $100,000 start; -$714.50 vs the Dec 24 close). Stock unrealized +$565.00, SGOV unrealized $0.00 (marked at cost), realized $0.</p>
-    </div>
-    <div class="paper-status" aria-label="Friday review, Week 1 final">
-      <h3>Friday review — Dec 25, 2026 · 9:00 PM ET · Week 1 final</h3>
-      <p><strong>Week 1 final — 3 trades, all still open, no sells.</strong> Marked to the Thu, Dec 24, 2026 close (early close 1:00 PM ET; market closed Dec 25 for Christmas).</p>
-      <p><strong>NU:</strong> bought Mon, Dec 21, 2026 at about 1:50 PM ET, 1,500 shares @ $12.98, mark $13.41, +$645.00 unrealized (+3.31%), stop $12.20, target $14.02 — bought on reclaiming its 50-day SMA. <strong>OWL:</strong> bought Mon, Dec 21, 2026 at about 1:50 PM ET, 2,100 shares @ $9.355, mark $9.60, +$514.50 unrealized (+2.62%), stop $8.71, target $10.21. <strong>BTG:</strong> bought Mon, Dec 21, 2026 at about 1:50 PM ET, 4,000 shares @ $4.87, mark $4.90, +$120.00 unrealized (+0.62%), stop $4.55, target $5.29.</p>
-      <p><strong>Totals:</strong> start $100,000 virtual, cash $41,404.50, open positions $59,875.00, account $101,279.50, realized $0 (0 closed, win rate unknown), unrealized +$1,279.50, total +1.28% — all unrealized.</p>
-      <p><strong>Assessment:</strong> buying strength and skipping weak names worked; BTG lagged; no exit was tested; one short holiday week does not prove a swing strategy. Jeff to decide whether to continue another week, change the rules, or stop. Paper only, separate from Jeff's locked real ETF portfolio.</p>
-    </div>
-    <div class="paper-status" aria-label="Latest after-close check">
-      <h3>After-close check — Thu, Dec 24, 2026 · early close 1:00 PM ET</h3>
-      <p><strong>Hold all three. No trades.</strong> Closing prices Thu, Dec 24, 2026 (Finnhub): NU $13.41 (+$645.00, +3.31%), OWL $9.60 (+$514.50, +2.62%), BTG $4.90 (+$120.00, +0.62%); no stop or target hit. Watchlist names not bought closed at AAL $12.32, SOFI $13.36, TSM $348.11, and VG $11.56 — no new buys. Unrealized +$1,279.50, realized $0, cash $41,404.50, positions marked $59,875.00, account $101,279.50 (+1.28% from the $100,000 start; day P&amp;L Dec 24 +$547.00). Review Fri, Dec 25, 2026 at 9:00 PM ET, marked to the Dec 24 close.</p>
-    </div>
-    <div class="paper-status" aria-label="Earlier midday check">
-      <h3>Midday check — Thu, Dec 24, 2026 · ~12:30 PM ET</h3>
-      <p>Midday, Thu Dec 24, 2026 about 12:30 PM ET — hold all, no trades. NU $13.50 (+$780.00), OWL $9.6384 (+$595.14), BTG $4.915 (+$180.00); no stop/target hit. No new buys because only about 30 minutes remained in the early-close session (early close 1:00 PM ET) and the Dec 25, 9:00 PM ET review is next. Unrealized +$1,555.14, cash $41,404.50, account $101,555.14.</p>
-    </div>
-    <div class="paper-status" aria-label="Earlier after-close check">
-      <h3>After-close check — Wed, Dec 23, 2026 · 4:00 PM ET</h3>
-      <p>Wed Dec 23, 2026 after close — hold all, no trades. NU $13.24 (+$390.00), OWL $9.48 (+$262.50), BTG $4.89 (+$80.00); no stop/target hit. No new buys: NOK and APH closed strong but only the Dec 24 early-close session remains before the Dec 25 review. Unrealized +$732.50, cash $41,404.50, account $100,732.50.</p>
-    </div>
-    <div class="paper-status" aria-label="Earlier midday check">
-      <h3>Midday check — Wed, Dec 23, 2026 · ~12:30 PM ET</h3>
-      <p>
-        <strong>Hold all three. No trades.</strong> Prices ~12:30 PM ET,
-        Dec 23, 2026 (Finnhub): NU $13.235, OWL $9.3988, BTG $4.845.
-        Account marked at midday: <strong>$100,374.48</strong>
-        (+0.37% from the $100,000 start) — positions marked
-        $58,969.98, cash $41,404.50, realized P&amp;L $0.00,
-        unrealized P&amp;L +$374.48 (+0.64%; NU +$382.50 (+1.96%),
-        OWL +$91.98 (+0.47%), BTG -$100.00 (-0.51%)).
-      </p>
-      <p>
-        NU $13.235 is above its 50-day SMA, with no stop or target hit.
-        OWL $9.3988 slipped just below its 50-day SMA ($9.43) intraday —
-        not a decisive break; watch the close. BTG $4.845 is flat, below
-        its 50-day SMA (~$4.91) and well above its stop.
-      </p>
-      <p>
-        <strong>No new buy:</strong> NOK $8.20 is only 2 cents above its
-        50-day SMA ($8.18) with no volume confirmation; AAL $12.1402 is
-        still below its SMA ($12.59); GRAB $2.69 and APH $77.345 are down
-        and below their SMAs. Cash is kept ahead of the Dec 24 early
-        close and the Dec 25, 9:00 PM ET review.
-      </p>
-    </div>
-    <div class="paper-status" aria-label="Earlier after-close check">
-      <h3>After-close check — Tue, Dec 22, 2026 · ~4:59 PM ET</h3>
-      <p>
-        <strong>Hold all three. No trades.</strong> Closing prices
-        Dec 22, 2026, 4:00 PM ET (Finnhub): NU $13.12, OWL $9.50,
-        BTG $4.84. Account marked at the close:
-        <strong>$100,394.50</strong> (started $100,000 virtual) — positions
-        marked $58,990.00, cash $41,404.50, realized P&amp;L $0.00,
-        unrealized P&amp;L +$394.50 (NU +$210.00, OWL +$304.50,
-        BTG -$120.00).
-      </p>
-      <p>
-        <strong>No new buys</strong> from today's watchlist: GRAB ($2.71)
-        is still far below its 50-day SMA, AAL ($12.03) is down below its
-        SMA, and TSM ($347.09) is down about 3% today — no
-        buy-on-strength.
-      </p>
-      <p>
-        <strong>Plan Wed, Dec 23:</strong> checks against stops, targets,
-        and the 50-day SMA; a 4th position only from tomorrow's filter
-        list if strong. Dec 24 is an early close, Dec 25 the market is
-        closed, and the review is Fri, Dec 25 at 9:00 PM ET.
-      </p>
-    </div>
-    <div class="paper-status" aria-label="Earlier midday check">
-      <h3>Midday check — Tue, Dec 22, 2026 · ~12:30 PM ET</h3>
-      <p>
-        <strong>Hold all three. No trades.</strong> No stop or target was
-        hit. Prices as of 12:29 PM ET, Dec 22, 2026 (Finnhub): NU $12.9649,
-        OWL $9.43, BTG $4.775. Account marked at midday:
-        <strong>$99,754.85</strong> (started $100,000 virtual) — positions
-        marked $58,350.35, cash $41,404.50, realized P&amp;L $0.00,
-        unrealized P&amp;L -$245.15.
-      </p>
-      <p>
-        <strong>No new buys</strong> from today's watchlist: GRAB ($2.705)
-        is far below its 50-day SMA, AAL ($11.895) is down about 2.10%,
-        and TSM ($341.755) is down about 4.55%.
-      </p>
-    </div>
-    <p class="paper-note">
-      <strong>Skipped today (Dec 22 close):</strong> GRAB ($2.71) — still
-      far below its 50-day SMA; AAL ($12.03) — down below its SMA; TSM
-      ($347.09) — down about 3% today. No buy-on-strength, no new buys.
-    </p>
-    </div>
-    <!-- Open positions and the account stats grid were dumped from
-         Performance (Jeff, Dec 23, 2026): Performance is Profit/Loss (top) +
-         Rate of return only. Open positions live in Assets
-         (Currently Holding); Order History lives in Orders. -->
+    <div data-views="strategy" id="strategyContent" hidden></div>
     <div class="order-block" data-views="orders" hidden>
     <div class="order-head">
       <h3>Order History</h3>
-      <!-- Status filter: All (default) / Bought / Sold only.
-           No Open (Jeff, Dec 23, 2026: buys are at market price,
-           so there are no pending orders waiting on a price).
-           Bought = buy orders only (3 Dec 21 stock buys NU/OWL/BTG
-           plus the Dec 28 SGOV cash-sweep buy);
-           Sold = sell orders only (none yet);
-           All = every order. Filtering is done in
-           renderOrders() in the script; the count line below and
-           the table rows both follow the selection. -->
       <div class="order-filter">
         <label for="orderFilter">Show</label>
         <select id="orderFilter" aria-label="Filter orders by status">
@@ -1211,29 +966,10 @@
     <p class="order-history-meta" id="orderHistoryMeta" aria-live="polite"></p>
     <div class="day-card" id="orderHistory"></div>
     </div>
-    <p class="paper-note" data-views="strategy" hidden>
-      <strong>Friday review:</strong> Dec 25, 2026 at 9:00 PM ET — realized
-      P&amp;L plus any positions still open, marked to the Thursday, Dec 24
-      early close (the market is closed Dec 25).<br>
-      Rules: max 5 stock positions, about $20,000 each, long only, no leverage or
-      options, picks only from the daily filter list; stop about 1.5&times;
-      ATR below entry, target about 2&times; ATR above. Idle cash is parked
-      in SGOV (cash equivalent, not counted toward the max 5, no stop/target):
-      sell SGOV shares first when a stock buy needs cash, and sweep idle cash
-      above $1,000 into SGOV at the next check. Paper-trading
-      reference for education only — not buy advice, and separate from
-      Jeff's real ETF portfolio.<br>
-      <span class="disclaimer">For educational purposes only &mdash; not financial advice. The stock market carries risk; invest with caution.</span>
-    </p>
+    <p class="paper-note" id="strategyRules" data-views="strategy" hidden></p>
   </section>
 
-  <!-- History view: one single transactions list, chronological
-       oldest first (reverted Dec 23, 2026 at Jeff's request --
-       not BOUGHT / SOLD sections). Every buy and sell in one
-       table: date & time, ticker, shares, price, amount,
-       status, P&L (no Buy/Sell column — redundant with Status).
-       Rendered from PAPER_TRADES in the
-       script (renderTransactions), so it always matches Orders. -->
+  <!-- History: every buy and sell, chronological, oldest first. -->
   <section class="holdings" data-views="history" aria-labelledby="transactionTitle" hidden>
     <div class="paper-head">
       <h2 id="transactionTitle">Transaction History</h2>
@@ -1244,33 +980,610 @@
 
 </div>
 
-<!-- Shared order-reason tooltip: filled and positioned by the script
-     when a row's ⓘ marker is hovered, focused, or tapped. -->
+<!-- Shared tooltip: filled and positioned by the UI section when a
+     row's marker or ticker is hovered, focused, or tapped. -->
 <div class="reason-tip" id="reasonTip" role="tooltip" hidden></div>
 
 <script>
-  // ---- View switching -----------------------------------------------
-  // Every navigation button carries data-view-btn="<view>"; every
-  // section carries data-views="<view> <view> ..." listing the views
-  // it belongs to. setView() shows exactly the sections for the
-  // chosen view and hides the rest:
-  //   performance  Profit/Loss (top) + Rate of return ONLY (no check
-  //                write-ups, no Open positions, no Order History)
-  //   assets       ONLY Account Total (top) + Currently Holding
-  //                + cash + account total footer
-  //                (NOT the Daily Watchlist — keep it clean)
-  //   orders       ONLY the Order History table
-  //   history      ONLY all transaction history (every buy/sell,
-  //                chronological)
-  //   watchlist  ONLY the Daily Watchlist (top Watchlist tab)
-  //   strategy     ONLY the Paper Swing Trades strategy/check
-  //                write-ups (heading, intro, after-close and
-  //                midday checks, rules)
+/* =====================================================================
+   P&L Dashboard architecture — three modules, inlined in order so the
+   exported page stays ONE standalone HTML file (Mac copy / GitHub
+   Pages). Each module is delimited by BEGIN/END markers naming the
+   file it becomes if split out; to split, cut each block into that
+   file and load them in the same order:
+     three script tags loading data.js, then logic.js, then ui.js.
+
+   1. data.js   DATA ONLY. The transaction log and every account
+                input: holdings/marks, watchlist, performance points,
+                index levels, strategy notes. No rendering, no math.
+                >>> Routine updates edit ONLY this section. <<<
+   2. logic.js  LOGIC ONLY. Pure calculations over PL_DATA (account
+                totals, P&L, orders, return series, formatting).
+                No DOM access.
+   3. ui.js     UI ONLY. DOM rendering and event wiring. Reads
+                PL_DATA, computes through PL_LOGIC, draws.
+   ===================================================================== */
+
+/* ============================ BEGIN data.js ============================
+   The transaction log and all account data.
+
+   HOW TO UPDATE (edit this section only):
+   - Log a BUY: append an entry to transactionLog.holdings:
+       { ticker:"XYZ", boughtLabel:"Mon, Jan 4, 2027 · ~10:00 AM ET",
+         boughtSort:"2027-01-04T10:00", shares:100, buyPrice:50.00,
+         markPrice:50.00, stop:45.00, target:55.00, why:"Reason." }
+     boughtSort is an ISO-like ET timestamp used only for sorting;
+     boughtLabel is what the reader sees. Buys are at market price,
+     so there are no pending orders.
+   - Log a SELL: move the holding's entry from holdings to
+     transactionLog.closed and add soldLabel, soldSort, sellPrice,
+     sellWhy (keep the buy fields, stop, target, why). Its BUY and
+     SELL orders then both appear in Orders/History automatically.
+   - Each check: update markPrice on every holding, account.mark*
+     labels and statusNote, and prepend the new check write-up to
+     strategy.checks (newest first).
+   - Each trading day: append ONE point to performance.points (the
+     day's close, or the latest mark while the day is open — never
+     intraday duplicates) and ONE matching close to each
+     performance.indexSeries[].closes (same index = same day; every
+     index starts at 0.00% on the first point's day).
+   - Watchlist: replace the single watchlist object (latest day only).
+   - Cash sweep: a holding with cashEquivalent:true (SGOV) is parked
+     idle cash — not counted toward maxPositions, no stop/target.
+   ===================================================================== */
+var PL_DATA = {
+  account: {
+    markPill: "Dec 29, 2026 · after close",
+    markLabel: "Tue, Dec 29, 2026 after close",
+    markDetail: "4:00 PM ET regular-session closes, Finnhub",
+    statusNote: "hold legacy NU/OWL/BTG, no trades"
+  },
+
+  /* Transaction log: capital, open holdings (with latest marks),
+     and closed trades. Assets, Orders, and History all derive
+     from this one log. */
+  transactionLog: {
+    capital: 100000,
+    maxPositions: 5,
+    holdings: [
+      {
+        ticker: "NU",
+        boughtLabel: "Mon, Dec 21, 2026 · ~1:50 PM ET",
+        boughtSort: "2026-12-21T13:50",
+        shares: 1500, buyPrice: 12.98, markPrice: 13.02, stop: 12.20, target: 14.02,
+        why: "Reclaimed its 50-day SMA ($12.89) and was up on the day."
+      },
+      {
+        ticker: "OWL",
+        boughtLabel: "Mon, Dec 21, 2026 · ~1:50 PM ET",
+        boughtSort: "2026-12-21T13:50",
+        shares: 2100, buyPrice: 9.355, markPrice: 9.54, stop: 8.71, target: 10.21,
+        why: "Bouncing toward its 50-day SMA ($9.43), up about 2% on the day."
+      },
+      {
+        ticker: "BTG",
+        boughtLabel: "Mon, Dec 21, 2026 · ~1:50 PM ET",
+        boughtSort: "2026-12-21T13:50",
+        shares: 4000, buyPrice: 4.87, markPrice: 4.77, stop: 4.55, target: 5.29,
+        why: "Just below its 50-day SMA ($4.92), with gold-miner strength."
+      },
+      {
+        // Cash sweep (Jeff, Dec 26, 2026): idle paper cash parked
+        // in SGOV from Mon, Dec 28, 2026. Cash-equivalent holding:
+        // NOT counted toward maxPositions (5 stock positions), no
+        // stop/target, marked to market like every holding. Sell
+        // whole SGOV shares first when a stock buy needs cash;
+        // sweep idle cash above $1,000 (sale proceeds or SGOV
+        // distributions, recorded as cash income when paid) into
+        // whole SGOV shares at the next check. SGOV
+        // gains/distributions count in account P&L, stated
+        // separately from stock realized/unrealized P&L.
+        ticker: "SGOV",
+        cashEquivalent: true,
+        boughtLabel: "Mon, Dec 28, 2026 · ~9:42 AM ET",
+        boughtSort: "2026-12-28T09:42",
+        shares: 412, buyPrice: 100.3737, markPrice: 100.39, stop: null, target: null,
+        why: "Idle-cash sweep into SGOV (iShares 0-3 Month Treasury Bond ETF) per Jeff's Dec 26, 2026 instruction. Cash-equivalent holding: not counted toward the max 5 stock positions, no stop/target; residual cash $50.54."
+      }
+    ],
+    closed: [
+      // Example shape for a finished trade (both its BUY and SELL
+      // orders then appear in Order History):
+      // { ticker:"NU", boughtLabel:"Mon, Dec 21, 2026 · ~1:50 PM ET",
+      //   boughtSort:"2026-12-21T13:50",
+      //   soldLabel:"Wed, Dec 23, 2026 · 10:15 AM ET",
+      //   soldSort:"2026-12-23T10:15", shares:1500,
+      //   buyPrice:12.98, sellPrice:13.50, stop:12.20, target:14.02,
+      //   why:"Reclaimed its 50-day SMA.", sellWhy:"Hit target." }
+    ]
+  },
+
+  /* Daily watchlist, latest trading day only. metaHtml is the
+     screening-details text in the heading hoverover. Criteria every
+     day: ATR% 4-5% (ATR(14)/Close), Average Volume > 500,000,
+     SMA50 above price by 0-10%; sorted by Average Volume, Top 5. */
+  watchlist: {
+    datePill: "Dec 30, 2026",
+    dateLabel: "Wednesday, December 30, 2026",
+    closeLabel: "December 29, 2026 close",
+    source: "StockAnalysis.com",
+    passed: 112,
+    metaHtml: 'Screened <strong>Wednesday, Dec 30, 2026</strong>, approx. 7:59–8:03 AM EST, on StockAnalysis.com &middot; Data date: Tue Dec 29, 2026 close.<br>' +
+      '<strong>112</strong> stocks passed all three criteria (5,553 stocks total; 923 passed volume + 50-day MA filters) · Top 5 by Average Volume<br>' +
+      'Criteria: Average Volume over 500,000; Price Change 50-Day MA between -9.0909% and 0% (50-day MA above price by 0–10%); ATR/Price between 4% and 5%; sorted by Average Volume descending, Top 5.',
+    noteHtml: 'Source: <a href="https://stockanalysis.com/stocks/screener/" target="_blank" rel="noopener noreferrer">StockAnalysis.com screener</a>.',
+    rows: [
+      { ticker:"RIG", company:"Transocean Ltd.", price:"$4.79", atr:"0.22", atrp:"4.59%", avgVol:"53,661,657", ma50:"5.26", maAbove:"9.81%", chart:"https://stockanalysis.com/chart/RIG/" },
+      { ticker:"NCLH", company:"Norwegian Cruise Line Holdings Ltd.", price:"$17.61", atr:"0.74", atrp:"4.20%", avgVol:"15,641,947", ma50:"17.69", maAbove:"0.45%", chart:"https://stockanalysis.com/chart/NCLH/" },
+      { ticker:"VG", company:"Venture Global, Inc.", price:"$11.69", atr:"0.48", atrp:"4.11%", avgVol:"13,174,263", ma50:"12.21", maAbove:"4.45%", chart:"https://stockanalysis.com/chart/VG/" },
+      { ticker:"WU", company:"The Western Union Company", price:"$5.91", atr:"0.24", atrp:"4.06%", avgVol:"12,667,120", ma50:"6.26", maAbove:"5.92%", chart:"https://stockanalysis.com/chart/WU/" },
+      { ticker:"PINS", company:"Pinterest, Inc.", price:"$19.85", atr:"0.90", atrp:"4.53%", avgVol:"12,423,019", ma50:"20.03", maAbove:"0.91%", chart:"https://stockanalysis.com/chart/PINS/" }
+    ],
+  criteriaHtml: [
+    "<b>ATR% 4–5%</b> · ATR(14) / Close",
+    "<b>Avg Volume &gt; 500,000</b> shares/day",
+    "<b>SMA50 above price 0–10%</b> · price just below its 50-day SMA"
+  ]
+},
+
+  /* Performance: one account point per trading day plus verifiable
+     index levels aligned by index. Return % is value / first value
+     in the selected window - 1; no deposits or withdrawals. */
+  performance: {
+    points: [
+      { date: "2026-12-21", label: "Dec 21", dateLabel: "Dec 21, 2026", value: 100000 },
+      { date: "2026-12-22", label: "Dec 22", dateLabel: "Dec 22, 2026", value: 100394.50 },
+      { date: "2026-12-23", label: "Dec 23", dateLabel: "Dec 23, 2026", value: 100732.50 },
+      { date: "2026-12-24", label: "Dec 24", dateLabel: "Dec 24, 2026", value: 101279.50 },
+      { date: "2026-12-28", label: "Dec 28", dateLabel: "Dec 28, 2026", value: 100843.98 },
+      { date: "2026-12-29", label: "Dec 29", dateLabel: "Dec 29, 2026", value: 100055.22, calcNote: "close" }
+    ],
+    indexSeries: [
+      { id: "djia",    name: "DJIA",         color: "#8fbf5a", closes: [49799.83, 49781.23, 50106.46, 50539.15, 50481.92, 50411.75] },
+      { id: "nasdaq",  name: "NASDAQ",       color: "#d06a9c", closes: [25017.28, 24745.98, 25028.96, 25187.15, 25090.63, 24978.26] },
+      { id: "sp500",   name: "S&P 500\u00AE", color: "#b7a6f5", closes: [7349.16, 7318.07, 7378.44, 7430.93, 7418.97, 7390.29] },
+      { id: "russell", name: "Russell 2000\u00AE", color: "#e08a3c", closes: [2695.66, 2676.87, 2688.78, 2701.40, 2692.19, 2686.03] }
+    ]
+  },
+
+  /* Strategy tab notes, newest check first. */
+  strategy: {
+    latestPill: "Latest: Tue, Dec 29 · after close",
+    introHtml: "<strong>Jim decides when to buy and when to sell; Jeff audits.</strong> Paper money only — $100,000 virtual. Started Mon, Dec 21, 2026 at about 1:50 PM ET from today's watchlist (prices as of 1:47 PM ET). Every buy and sell is logged below with its date and time.",
+    checks: [
+      {
+        ariaLabel: "Latest after-close check",
+        title: "After-close check — Tue, Dec 29, 2026 · 4:00 PM ET",
+        paragraphsHtml: [
+          "Tue Dec 29, 2026 after close — hold legacy, no trades. Closes: NU $13.02 (+$60.00), OWL $9.54 (+$388.50), BTG $4.77 (-$400.00), SGOV $100.39. No stop/target hit; BTG weakest, below its 50-day average but well above stop $4.55. No new stock buys ahead of the Jan 4, 2027 80/20 transition. Account $100,055.22 (+0.06%), realized $0, residual cash $50.54."
+        ]
+      },
+      {
+        ariaLabel: "Earlier midday check",
+        title: "Midday check — Tue, Dec 29, 2026 · ~12:30 PM ET",
+        paragraphsHtml: [
+          "<strong>Hold legacy NU/OWL/BTG, no trades.</strong> Prices ~12:28&ndash;12:30 PM ET, Tue, Dec 29, 2026 (Finnhub). No stop or target hit, and no new orders today.",
+          "<strong>Hold open stock positions:</strong> NU 1,500 @ $13.045 = $19,567.50 (+$97.50 unrealized, +0.50% vs entry $12.98; stop $12.20, target $14.02), OWL 2,100 @ $9.535 = $20,023.50 (+$378.00, +1.92% vs entry $9.355; stop $8.71, target $10.21), BTG 4,000 @ $4.80 = $19,200.00 (-$280.00, -1.44% vs entry $4.87; stop $4.55, target $5.29). BTG is the weakest &mdash; below its entry and its 50-day SMA, but still above its stop.",
+          "<strong>SGOV cash sweep:</strong> 412 shares @ $100.3899 = $41,360.64, unrealized +$6.68 vs cost $100.3737/share (cash equivalent, not counted toward max 5 stock positions, no stop/target); residual cash $50.54.",
+          "<strong>Totals:</strong> stock positions $58,791.00 (stock unrealized +$195.50) + SGOV $41,360.64 + residual cash $50.54 = account <strong>$100,202.18</strong> (+0.20% from the $100,000 start; -$641.80 vs the Dec 28 close of $100,843.98; realized P&amp;L $0.00).",
+          "<strong>No new buy:</strong> watchlist at midday RIG $4.82 (50-day SMA $5.27), SOFI $12.86 (SMA $14.35), VG $11.735 (SMA $12.25), TSM $344.1976 (SMA $376.00), WU $5.915 (SMA $6.27) &mdash; all below their 50-day SMAs, and no buys before the Jan 4, 2027 80/20 transition."
+        ]
+      },
+      {
+        ariaLabel: "Earlier after-close check",
+        title: "After-close check — Mon, Dec 28, 2026 · ~4:59 PM ET",
+        paragraphsHtml: [
+          "<strong>Hold all, no trades.</strong> Closing prices Mon, Dec 28, 2026, 4:00 PM ET (Finnhub). No stop or target hit, and no new orders today after the close (the SGOV buy was already logged this morning).",
+          "<strong>Hold open stock positions:</strong> NU 1,500 @ $13.23 = $19,845.00 (+$375.00 unrealized, +1.93% vs entry $12.98; stop $12.20, target $14.02), OWL 2,100 @ $9.56 = $20,076.00 (+$430.50, +2.19% vs entry $9.355; stop $8.71, target $10.21), BTG 4,000 @ $4.88 = $19,520.00 (+$40.00, +0.21% vs entry $4.87; stop $4.55, target $5.29).",
+          "<strong>SGOV cash sweep:</strong> 412 shares @ $100.37 = $41,352.44, unrealized -$1.52 vs cost $41,353.96 (bought Dec 28, 2026 ~9:42 AM ET @ $100.3737; cash equivalent, not counted toward max 5 stock positions, no stop/target); residual cash $50.54.",
+          "<strong>Totals:</strong> stock positions $59,441.00 (stock unrealized +$845.50) + SGOV $41,352.44 + residual cash $50.54 = account <strong>$100,843.98</strong> (+0.84% from the $100,000 start; day P&amp;L Dec 28 -$435.52 vs the Dec 24 close of $101,279.50; realized P&amp;L $0.00).",
+          "<strong>No new buy:</strong> watchlist closed SOFI $13.15, VG $11.55, TSM $348.03, WU $6.02, LYFT $15.99 — all down or flat on the day and below their 50-day SMAs, so no buy-on-strength.",
+          "<strong>Plan Tue, Dec 29:</strong> morning, midday, and after-close checks against stops, targets, and the 50-day SMAs. Closest candidate remains VG, trigger a reclaim/hold above $12.25. If a buy needs cash, sell enough whole SGOV shares first."
+        ]
+      },
+      {
+        ariaLabel: "Earlier midday check",
+        title: "Midday check — Mon, Dec 28, 2026 · ~12:30 PM ET",
+        paragraphsHtml: [
+          "<strong>Hold all, no trades.</strong> Watchlist all below their 50-day SMAs, no buy-on-strength.",
+          "<strong>Hold open stock positions:</strong> NU 1,500 @ $13.195 (+$322.50 unrealized, +1.66% vs entry $12.98; stop $12.20, target $14.02), OWL 2,100 @ $9.515 (+$336.00, +1.71% vs entry $9.355; stop $8.71, target $10.21), BTG 4,000 @ $4.8601 (-$39.60, -0.20% vs entry $4.87; stop $4.55, target $5.29). No stop or target hit.",
+          "<strong>SGOV cash sweep:</strong> 412 shares @ $100.3766 = $41,355.16, unrealized +$1.20 vs cost $41,353.96 (cash equivalent, not counted toward max 5 stock positions, no stop/target); residual cash $50.54.",
+          "<strong>Totals:</strong> stock positions $59,214.40 (stock unrealized +$618.90) + SGOV $41,355.16 + residual cash $50.54 = account <strong>$100,620.10</strong> (+0.62% from the $100,000 start; realized P&amp;L $0.00)."
+        ]
+      },
+      {
+        ariaLabel: "Earlier morning check",
+        title: "Morning check — Mon, Dec 28, 2026 · ~9:42 AM ET",
+        paragraphsHtml: [
+          "<strong>No new stock buy. Idle cash swept into SGOV.</strong> Watchlist at ~9:40–9:42 AM ET: SOFI $13.0751, VG $11.695, TSM $342.14, WU $6.012, LYFT $15.58 — only VG rose, but at $11.695 it is still about 4.5% below its 50-day SMA ($12.25), a bounce rather than a reclaim; SOFI, TSM, WU, and LYFT were down and below their SMAs. Closest candidate: VG, trigger a reclaim/hold above $12.25, rechecked at midday.",
+          "<strong>Hold open stock positions:</strong> NU 1,500 @ $13.294 (+$471.00 unrealized; stop $12.20, target $14.02), OWL 2,100 @ $9.495 (+$294.00; stop $8.71, target $10.21), BTG 4,000 @ $4.82 (-$200.00; stop $4.55, target $5.29). No stop or target hit.",
+          "<strong>SGOV cash sweep:</strong> bought <strong>412 shares @ $100.3737 = $41,353.96</strong> on Mon, Dec 28, 2026 at ~9:42 AM ET, leaving residual cash <strong>$50.54</strong>. SGOV (iShares 0-3 Month Treasury Bond ETF) is a cash-equivalent holding: it does not count toward the max 5 stock positions and has no stop/target. When a stock buy needs cash, sell enough whole SGOV shares first; when sale proceeds or SGOV distributions leave idle cash above $1,000, sweep it into whole SGOV shares at the next check. SGOV distributions are recorded as cash income when paid, then swept; SGOV gains/distributions count in account P&amp;L, stated separately from stock P&amp;L when practical.",
+          "<strong>Totals:</strong> stock positions $59,160.50 + SGOV $41,353.96 + residual cash $50.54 = account <strong>$100,565.00</strong> (+0.57% from the $100,000 start; -$714.50 vs the Dec 24 close). Stock unrealized +$565.00, SGOV unrealized $0.00 (marked at cost), realized $0."
+        ]
+      },
+      {
+        ariaLabel: "Friday review, Week 1 final",
+        title: "Friday review — Dec 25, 2026 · 9:00 PM ET · Week 1 final",
+        paragraphsHtml: [
+          "<strong>Week 1 final — 3 trades, all still open, no sells.</strong> Marked to the Thu, Dec 24, 2026 close (early close 1:00 PM ET; market closed Dec 25 for Christmas).",
+          "<strong>NU:</strong> bought Mon, Dec 21, 2026 at about 1:50 PM ET, 1,500 shares @ $12.98, mark $13.41, +$645.00 unrealized (+3.31%), stop $12.20, target $14.02 — bought on reclaiming its 50-day SMA. <strong>OWL:</strong> bought Mon, Dec 21, 2026 at about 1:50 PM ET, 2,100 shares @ $9.355, mark $9.60, +$514.50 unrealized (+2.62%), stop $8.71, target $10.21. <strong>BTG:</strong> bought Mon, Dec 21, 2026 at about 1:50 PM ET, 4,000 shares @ $4.87, mark $4.90, +$120.00 unrealized (+0.62%), stop $4.55, target $5.29.",
+          "<strong>Totals:</strong> start $100,000 virtual, cash $41,404.50, open positions $59,875.00, account $101,279.50, realized $0 (0 closed, win rate unknown), unrealized +$1,279.50, total +1.28% — all unrealized.",
+          "<strong>Assessment:</strong> buying strength and skipping weak names worked; BTG lagged; no exit was tested; one short holiday week does not prove a swing strategy. Jeff to decide whether to continue another week, change the rules, or stop. Paper only, separate from Jeff's locked real ETF portfolio."
+        ]
+      },
+      {
+        ariaLabel: "Latest after-close check",
+        title: "After-close check — Thu, Dec 24, 2026 · early close 1:00 PM ET",
+        paragraphsHtml: [
+          "<strong>Hold all three. No trades.</strong> Closing prices Thu, Dec 24, 2026 (Finnhub): NU $13.41 (+$645.00, +3.31%), OWL $9.60 (+$514.50, +2.62%), BTG $4.90 (+$120.00, +0.62%); no stop or target hit. Watchlist names not bought closed at AAL $12.32, SOFI $13.36, TSM $348.11, and VG $11.56 — no new buys. Unrealized +$1,279.50, realized $0, cash $41,404.50, positions marked $59,875.00, account $101,279.50 (+1.28% from the $100,000 start; day P&amp;L Dec 24 +$547.00). Review Fri, Dec 25, 2026 at 9:00 PM ET, marked to the Dec 24 close."
+        ]
+      },
+      {
+        ariaLabel: "Earlier midday check",
+        title: "Midday check — Thu, Dec 24, 2026 · ~12:30 PM ET",
+        paragraphsHtml: [
+          "Midday, Thu Dec 24, 2026 about 12:30 PM ET — hold all, no trades. NU $13.50 (+$780.00), OWL $9.6384 (+$595.14), BTG $4.915 (+$180.00); no stop/target hit. No new buys because only about 30 minutes remained in the early-close session (early close 1:00 PM ET) and the Dec 25, 9:00 PM ET review is next. Unrealized +$1,555.14, cash $41,404.50, account $101,555.14."
+        ]
+      },
+      {
+        ariaLabel: "Earlier after-close check",
+        title: "After-close check — Wed, Dec 23, 2026 · 4:00 PM ET",
+        paragraphsHtml: [
+          "Wed Dec 23, 2026 after close — hold all, no trades. NU $13.24 (+$390.00), OWL $9.48 (+$262.50), BTG $4.89 (+$80.00); no stop/target hit. No new buys: NOK and APH closed strong but only the Dec 24 early-close session remains before the Dec 25 review. Unrealized +$732.50, cash $41,404.50, account $100,732.50."
+        ]
+      },
+      {
+        ariaLabel: "Earlier midday check",
+        title: "Midday check — Wed, Dec 23, 2026 · ~12:30 PM ET",
+        paragraphsHtml: [
+          "<strong>Hold all three. No trades.</strong> Prices ~12:30 PM ET, Dec 23, 2026 (Finnhub): NU $13.235, OWL $9.3988, BTG $4.845. Account marked at midday: <strong>$100,374.48</strong> (+0.37% from the $100,000 start) — positions marked $58,969.98, cash $41,404.50, realized P&amp;L $0.00, unrealized P&amp;L +$374.48 (+0.64%; NU +$382.50 (+1.96%), OWL +$91.98 (+0.47%), BTG -$100.00 (-0.51%)).",
+          "NU $13.235 is above its 50-day SMA, with no stop or target hit. OWL $9.3988 slipped just below its 50-day SMA ($9.43) intraday — not a decisive break; watch the close. BTG $4.845 is flat, below its 50-day SMA (~$4.91) and well above its stop.",
+          "<strong>No new buy:</strong> NOK $8.20 is only 2 cents above its 50-day SMA ($8.18) with no volume confirmation; AAL $12.1402 is still below its SMA ($12.59); GRAB $2.69 and APH $77.345 are down and below their SMAs. Cash is kept ahead of the Dec 24 early close and the Dec 25, 9:00 PM ET review."
+        ]
+      },
+      {
+        ariaLabel: "Earlier after-close check",
+        title: "After-close check — Tue, Dec 22, 2026 · ~4:59 PM ET",
+        paragraphsHtml: [
+          "<strong>Hold all three. No trades.</strong> Closing prices Dec 22, 2026, 4:00 PM ET (Finnhub): NU $13.12, OWL $9.50, BTG $4.84. Account marked at the close: <strong>$100,394.50</strong> (started $100,000 virtual) — positions marked $58,990.00, cash $41,404.50, realized P&amp;L $0.00, unrealized P&amp;L +$394.50 (NU +$210.00, OWL +$304.50, BTG -$120.00).",
+          "<strong>No new buys</strong> from today's watchlist: GRAB ($2.71) is still far below its 50-day SMA, AAL ($12.03) is down below its SMA, and TSM ($347.09) is down about 3% today — no buy-on-strength.",
+          "<strong>Plan Wed, Dec 23:</strong> checks against stops, targets, and the 50-day SMA; a 4th position only from tomorrow's filter list if strong. Dec 24 is an early close, Dec 25 the market is closed, and the review is Fri, Dec 25 at 9:00 PM ET."
+        ]
+      },
+      {
+        ariaLabel: "Earlier midday check",
+        title: "Midday check — Tue, Dec 22, 2026 · ~12:30 PM ET",
+        paragraphsHtml: [
+          "<strong>Hold all three. No trades.</strong> No stop or target was hit. Prices as of 12:29 PM ET, Dec 22, 2026 (Finnhub): NU $12.9649, OWL $9.43, BTG $4.775. Account marked at midday: <strong>$99,754.85</strong> (started $100,000 virtual) — positions marked $58,350.35, cash $41,404.50, realized P&amp;L $0.00, unrealized P&amp;L -$245.15.",
+          "<strong>No new buys</strong> from today's watchlist: GRAB ($2.705) is far below its 50-day SMA, AAL ($11.895) is down about 2.10%, and TSM ($341.755) is down about 4.55%."
+        ]
+      }
+    ],
+    skippedHtml: "<strong>Skipped today (Dec 22 close):</strong> GRAB ($2.71) — still far below its 50-day SMA; AAL ($12.03) — down below its SMA; TSM ($347.09) — down about 3% today. No buy-on-strength, no new buys.",
+    rulesHtml: "<strong>Friday review:</strong> Dec 25, 2026 at 9:00 PM ET — realized P&amp;L plus any positions still open, marked to the Thursday, Dec 24 early close (the market is closed Dec 25).<br> Rules: max 5 stock positions, about $20,000 each, long only, no leverage or options, picks only from the daily filter list; stop about 1.5&times; ATR below entry, target about 2&times; ATR above. Idle cash is parked in SGOV (cash equivalent, not counted toward the max 5, no stop/target): sell SGOV shares first when a stock buy needs cash, and sweep idle cash above $1,000 into SGOV at the next check. Paper-trading reference for education only — not buy advice, and separate from Jeff's real ETF portfolio.<br> <span class=\"disclaimer\">For educational purposes only &mdash; not financial advice. The stock market carries risk; invest with caution.</span>"
+  }
+};
+/* ============================= END data.js ============================= */
+
+/* =========================== BEGIN logic.js ============================
+   Pure calculations over PL_DATA. No DOM, no rendering: every
+   function takes data in and returns values out, so the numbers can
+   be checked without a browser.
+   ===================================================================== */
+var PL_LOGIC = (function(){
+  /* Money foots at the cent level as displayed: base cost and
+     market value are rounded to cents first, and P&L / totals are
+     sums of those rounded figures, so rows always add to footers. */
+  function cents(v){ return Math.round(v * 100) / 100; }
+
+  function fmtUSD(v){
+    return "$" + v.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+  function fmtSignedUSD(v){
+    if (Math.round(v * 100) === 0) return "$0.00";
+    return (v > 0 ? "+" : "-") + fmtUSD(Math.abs(v));
+  }
+  function fmtPrice(v){
+    // Keep up to 4 decimals (e.g. a $9.355 buy), at least 2;
+    // trim trailing zeros beyond that.
+    var s = v.toFixed(4);
+    while (s.length > 0 && s.charAt(s.length - 1) === "0" &&
+           s.length - s.indexOf(".") - 1 > 2) s = s.slice(0, -1);
+    return "$" + s;
+  }
+  /* Signed % at 2 decimals, half-up with a tiny epsilon so a value
+     stored just below a .xx5 boundary in binary still rounds up. */
+  function roundPct2(v){
+    return Math.sign(v) * Math.round((Math.abs(v) + 1e-9) * 100) / 100;
+  }
+  function fmtPct(v){
+    var rounded = roundPct2(v);
+    if (rounded === 0) return "0.00%";
+    return (rounded > 0 ? "+" : "-") + Math.abs(rounded).toFixed(2) + "%";
+  }
+  function pnlClass(v){
+    if (Math.round(v * 100) === 0) return "zero";
+    return v > 0 ? "pos" : "neg";
+  }
+  /* P&L % vs base cost as text, e.g. "(+0.31%)"; "" with no base.
+     Rounding is checked first so a tiny loss never shows (-0.00%). */
+  function pnlPctText(pnl, baseCost){
+    if (!baseCost) return "";
+    var rounded = roundPct2(pnl / baseCost * 100);
+    var sign = rounded > 0 ? "+" : (rounded < 0 ? "-" : "");
+    return "(" + sign + Math.abs(rounded).toFixed(2) + "%)";
+  }
+  function escapeAttr(s){
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  var MONTH_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  function parseDate(iso){
+    var parts = iso.split("-");
+    return new Date(Date.UTC(+parts[0], +parts[1] - 1, +parts[2]));
+  }
+  function fmtDate(d){
+    return MONTH_NAMES[d.getUTCMonth()] + " " + d.getUTCDate() + ", " + d.getUTCFullYear();
+  }
+
+  /* Account computation from the transaction log. Stock P&L and
+     cash-sweep (SGOV) P&L are tracked separately: invested /
+     unrealized / positionsValue are stock-only; the sweep holding
+     has its own base cost, market value, and unrealized P&L;
+     residual cash is what is left after both. */
+  function computeAccount(log){
+    var invested = 0, unrealized = 0, realized = 0;
+    var sweepInvested = 0, sweepUnrealized = 0;
+    var positionsValue = 0, sweepValue = 0, sweepTicker = null;
+    var rows = log.holdings.map(function(p){
+      var mark = (typeof p.markPrice === "number") ? p.markPrice : p.buyPrice;
+      var baseCost = cents(p.shares * p.buyPrice);
+      var marketValue = cents(p.shares * mark);
+      var pnl = marketValue - baseCost;
+      if (p.cashEquivalent) {
+        sweepInvested += baseCost;
+        sweepUnrealized += pnl;
+        sweepValue += marketValue;
+        sweepTicker = p.ticker;
+      } else {
+        invested += baseCost;
+        unrealized += pnl;
+        positionsValue += marketValue;
+      }
+      return { position: p, mark: mark, baseCost: baseCost,
+               marketValue: marketValue, pnl: pnl };
+    });
+    log.closed.forEach(function(t){
+      realized += cents(t.shares * t.sellPrice) - cents(t.shares * t.buyPrice);
+    });
+    var cash = log.capital - invested - sweepInvested + realized;
+    var accountValue = log.capital + realized + unrealized + sweepUnrealized;
+    var returnPct = log.capital ? (accountValue / log.capital - 1) * 100 : 0;
+    return {
+      rows: rows,
+      invested: invested, unrealized: unrealized, realized: realized,
+      sweepInvested: sweepInvested, sweepUnrealized: sweepUnrealized,
+      sweepValue: sweepValue, sweepTicker: sweepTicker,
+      positionsValue: positionsValue,
+      cash: cash, accountValue: accountValue,
+      returnPct: returnPct, returnPctRounded: roundPct2(returnPct)
+    };
+  }
+  function pctOfAccount(account, v){
+    return account.accountValue
+      ? (v / account.accountValue * 100).toFixed(2) + "%" : "—";
+  }
+
+  /* Profit / Loss summary: open stock winners vs losers (the cash
+     sweep is excluded; its P&L shows in its Assets row). */
+  function profitLoss(account){
+    var profit = 0, loss = 0, winners = [], losers = [];
+    account.rows.forEach(function(r){
+      if (r.position.cashEquivalent) return;
+      if (Math.round(r.pnl * 100) > 0) { profit += r.pnl; winners.push(r.position.ticker); }
+      else if (Math.round(r.pnl * 100) < 0) { loss += r.pnl; losers.push(r.position.ticker); }
+    });
+    return { profit: profit, loss: loss, winners: winners, losers: losers };
+  }
+
+  /* Orders from the transaction log, newest first: a BUY for every
+     holding and every closed trade, plus a SELL for every closed
+     trade. Orders placed at the same time keep their listed order. */
+  function buildOrders(log){
+    var orders = [];
+    log.holdings.forEach(function(p){
+      orders.push({
+        sort: p.boughtSort || "", seq: orders.length, side: "BUY",
+        when: p.boughtLabel, ticker: p.ticker, shares: p.shares,
+        price: p.buyPrice, stop: p.stop, target: p.target,
+        status: "Bought", statusClass: "bought", executed: true, why: p.why
+      });
+    });
+    log.closed.forEach(function(t){
+      orders.push({
+        sort: t.boughtSort || "", seq: orders.length, side: "BUY",
+        when: t.boughtLabel, ticker: t.ticker, shares: t.shares,
+        price: t.buyPrice, stop: t.stop, target: t.target,
+        status: "Bought", statusClass: "bought", executed: true, why: t.why
+      });
+      orders.push({
+        sort: t.soldSort || "", seq: orders.length, side: "SELL",
+        when: t.soldLabel, ticker: t.ticker, shares: t.shares,
+        price: t.sellPrice, stop: null, target: null,
+        status: "Sold", statusClass: "sold", executed: true, why: t.sellWhy,
+        pnl: t.shares * (t.sellPrice - t.buyPrice)
+      });
+    });
+    orders.sort(function(a, b){
+      if (a.sort !== b.sort) return a.sort < b.sort ? 1 : -1;
+      return a.seq - b.seq;
+    });
+    return orders;
+  }
+  /* Order History filter: "all" / "bought" / "sold" (no "open" —
+     market-price buys, no pending orders). */
+  function filterOrders(orders, filter){
+    return orders.filter(function(o){
+      if (filter === "bought") return o.side === "BUY";
+      if (filter === "sold") return o.side === "SELL";
+      return true;
+    });
+  }
+  /* Transaction History: every executed order, oldest first. */
+  function chronologicalTransactions(orders){
+    return orders.filter(function(o){ return o.executed === true; })
+      .sort(function(a, b){
+        if (a.sort !== b.sort) return a.sort < b.sort ? -1 : 1;
+        return a.seq - b.seq;
+      });
+  }
+
+  /* Time-range windows (3M / 1Y / 2025 / YTD / Max), anchored to
+     the latest account point. A window with no points stays empty —
+     no invented history. */
+  function rangeWindow(points, range){
+    var latest = parseDate(points[points.length - 1].date);
+    var start, end = latest;
+    if (range === "3M") {
+      start = new Date(Date.UTC(latest.getUTCFullYear(), latest.getUTCMonth() - 3, latest.getUTCDate()));
+    } else if (range === "1Y") {
+      start = new Date(Date.UTC(latest.getUTCFullYear() - 1, latest.getUTCMonth(), latest.getUTCDate()));
+    } else if (range === "2025") {
+      start = new Date(Date.UTC(2025, 0, 1));
+      end = new Date(Date.UTC(2025, 11, 31));
+    } else if (range === "YTD") {
+      start = new Date(Date.UTC(latest.getUTCFullYear(), 0, 1));
+    } else { // Max
+      start = parseDate(points[0].date);
+    }
+    return { start: start, end: end };
+  }
+
+  /* Return series for a range: account and each index rebased to
+     0% at the first point inside the window (today that first
+     point is the account's first day, so every index starts at
+     0.00% on the same origin as the account line). Index closes
+     align with points by index; a missing level is null, never
+     interpolated or invented. */
+  function returnSeries(performance, range){
+    var allPoints = performance.points;
+    var win = rangeWindow(allPoints, range);
+    var idx = [];
+    allPoints.forEach(function(pt, i){
+      var d = parseDate(pt.date);
+      if (d >= win.start && d <= win.end) idx.push(i);
+    });
+    var points = idx.map(function(i){ return allPoints[i]; });
+    var accountStartLabel = allPoints[0].dateLabel;
+    if (!points.length) {
+      return { empty: true, points: [], accountPct: [],
+               indexPct: performance.indexSeries.map(function(){ return []; }),
+               lastPct: null, accountStartLabel: accountStartLabel };
+    }
+    var baseValue = points[0].value;
+    var accountPct = points.map(function(pt){
+      return (pt.value / baseValue - 1) * 100;
+    });
+    var indexPct = performance.indexSeries.map(function(series){
+      var base = null;
+      return idx.map(function(i){
+        var close = series.closes[i];
+        if (typeof close !== "number") return null;
+        if (base === null) base = close;
+        return (close / base - 1) * 100;
+      });
+    });
+    return { empty: false, points: points, accountPct: accountPct,
+             indexPct: indexPct,
+             lastPct: accountPct[accountPct.length - 1],
+             accountStartLabel: accountStartLabel };
+  }
+  function indexLastPcts(indexPct){
+    return indexPct.map(function(pcts){
+      var known = pcts.filter(function(v){ return v !== null; });
+      return known.length ? known[known.length - 1] : null;
+    });
+  }
+  /* Chart y-domain from the data (account + visible indexes + 0%),
+     padded, ticks every 0.5% (wider step if the range grows). */
+  function chartDomain(accountPct, indexPct, indexSeries, visible){
+    var values = accountPct.concat([0]);
+    indexSeries.forEach(function(series, si){
+      if (!visible[series.id]) return;
+      indexPct[si].forEach(function(v){ if (v !== null) values.push(v); });
+    });
+    var minV = Math.min.apply(null, values), maxV = Math.max.apply(null, values);
+    var step = 0.5;
+    while ((maxV - minV) / step > 6) step *= 2;
+    var yMin = Math.floor((minV - step * 0.4) / step) * step;
+    var yMax = Math.ceil((maxV + step * 0.4) / step) * step;
+    if (yMax === yMin) { yMax += step; yMin -= step; }
+    return { step: step, yMin: yMin, yMax: yMax };
+  }
+  /* Latest day change from the performance points. */
+  function dayChange(points){
+    if (points.length < 2) return null;
+    var last = points[points.length - 1], prev = points[points.length - 2];
+    return { amount: last.value - prev.value, last: last, prev: prev };
+  }
+
+  return {
+    cents: cents, fmtUSD: fmtUSD, fmtSignedUSD: fmtSignedUSD,
+    fmtPrice: fmtPrice, fmtPct: fmtPct, roundPct2: roundPct2,
+    pnlClass: pnlClass, pnlPctText: pnlPctText, escapeAttr: escapeAttr,
+    MONTH_NAMES: MONTH_NAMES, parseDate: parseDate, fmtDate: fmtDate,
+    computeAccount: computeAccount, pctOfAccount: pctOfAccount,
+    profitLoss: profitLoss,
+    buildOrders: buildOrders, filterOrders: filterOrders,
+    chronologicalTransactions: chronologicalTransactions,
+    rangeWindow: rangeWindow, returnSeries: returnSeries,
+    indexLastPcts: indexLastPcts, chartDomain: chartDomain,
+    dayChange: dayChange
+  };
+})();
+/* ============================ END logic.js ============================= */
+
+/* ============================= BEGIN ui.js =============================
+   DOM rendering and event wiring only. Reads PL_DATA, computes
+   through PL_LOGIC, draws. No account data and no math of its own
+   beyond chart geometry.
+   ===================================================================== */
+(function(){
+  var DATA = PL_DATA, L = PL_LOGIC;
+  var log = DATA.transactionLog;
+  var account = L.computeAccount(log);
+  var allOrders = L.buildOrders(log);
+  var orderFilter = "all";
+  var selectedRange = "Max";
+  var indexVisible = {};
+  DATA.performance.indexSeries.forEach(function(s){ indexVisible[s.id] = true; });
+
+  function el(id){ return document.getElementById(id); }
+  function pnlPctSpan(pnl, baseCost){
+    var text = L.pnlPctText(pnl, baseCost);
+    return text ? '<span class="pnl-pct">' + text + '</span>' : "";
+  }
+  /* Reason hoverover marker: the sentence itself is not printed in
+     the tables; hovering/focusing/tapping the marker shows it in
+     the shared tooltip (wired below). */
+  function reasonBtn(ticker, side, why){
+    if (!why) return "";
+    var label = "Why " + ticker + " was " + (side === "SELL" ? "sold" : "bought") + ": " + why;
+    return '<button type="button" class="reason-btn" data-reason="' + L.escapeAttr(why) +
+      '" aria-label="' + L.escapeAttr(label) + '" aria-expanded="false" ' +
+      'aria-describedby="reasonTip">&#9432;</button>';
+  }
+
+  /* ---- View switching: each top tab shows only its own section.
+     Elements declare their views with data-views="performance ...";
+     setView hides everything not in the current view. Default on
+     load: Assets. ---- */
   var topTabs = document.querySelectorAll('.top-tabs .tab');
   function setView(view){
     document.body.setAttribute('data-view', view);
-    document.querySelectorAll('[data-views]').forEach(function(el){
-      el.hidden = el.getAttribute('data-views').split(/\s+/).indexOf(view) === -1;
+    document.querySelectorAll('[data-views]').forEach(function(elm){
+      elm.hidden = elm.getAttribute('data-views').split(/\s+/).indexOf(view) === -1;
     });
     topTabs.forEach(function(t){
       var isActive = t.getAttribute('data-view-btn') === view;
@@ -1278,13 +1591,9 @@
       if (isActive) t.setAttribute('aria-current','page');
       else t.removeAttribute('aria-current');
     });
-    // Leaving the Orders view resets its Show dropdown to All, so
-    // the full dashboard (where the dropdown is hidden) always
-    // lists every order. The change event re-draws the table via
-    // the listener registered with renderOrders() below; on the
-    // first call the dropdown is already All, so nothing fires.
+    // Leaving Orders resets its Show dropdown to All.
     if (view !== 'orders') {
-      var orderFilterSel = document.getElementById('orderFilter');
+      var orderFilterSel = el('orderFilter');
       if (orderFilterSel && orderFilterSel.value !== 'all') {
         orderFilterSel.value = 'all';
         orderFilterSel.dispatchEvent(new Event('change'));
@@ -1295,41 +1604,298 @@
   document.querySelectorAll('[data-view-btn]').forEach(function(b){
     b.addEventListener('click', function(){ setView(b.getAttribute('data-view-btn')); });
   });
-  // Default view on page load: Assets (Jeff, Dec 23, 2026) --
-  // Account Total on top, then Currently Holding.
-  setView('assets');
 
-  // ---- Daily Watchlist -------------------------------------------------
-  // Latest trading day ONLY — no history (Jeff, Dec 23, 2026). Each
-  // new day REPLACES this single entry; nothing else on the page
-  // needs to change. metaHtml is the screening-details text shown in
-  // the hoverover on the "Daily Watchlist" heading (hover / tap /
-  // keyboard focus), not as a paragraph on the page.
-  // Criteria every day: ATR% 4-5% (ATR(14)/Close), Average Volume
-  // > 500,000 shares/day, SMA50 above price by 0-10%. Filter only,
-  // sorted by Average Volume descending, Top 5 shown.
-  var WATCHLIST_DAYS = [
-    {
-      datePill: "Dec 29, 2026",
-      dateLabel: "Tuesday, December 29, 2026",
-      closeLabel: "December 28, 2026 close",
-      source: "StockAnalysis.com",
-      passed: 128,
-      metaHtml: 'Screened <strong>Tuesday, Dec 29, 2026</strong>, approx. 7:59–8:02 AM ET, on StockAnalysis.com &middot; Data date: Mon Dec 28, 2026 close.<br>' +
-        '<strong>128</strong> stocks passed all three criteria (5,550 stocks total; 928 passed volume + 50-day MA filters; all 19 pages scanned) · Top 5 by Average Volume<br>' +
-        'Criteria: Average Volume over 500,000; Price Change 50-Day MA between -9.0909% and 0% (50-day MA above price by 0–10%); ATR/Price between 4% and 5% computed from table columns; sorted by Average Volume descending, Top 5.',
-      noteHtml: 'Midday Tue, Dec 29, 2026 (~12:30 PM ET): all five below their 50-day SMAs &mdash; no buys before the Jan 4, 2027 80/20 transition.<br>Source: <a href="https://stockanalysis.com/stocks/screener/" target="_blank" rel="noopener noreferrer">StockAnalysis.com screener</a>.',
-      rows: [
-        { ticker:"RIG", company:"Transocean Ltd.", price:"$4.82", atr:"0.22", atrp:"4.56%", avgVol:"65,776,084", ma50:"5.27", maAbove:"9.34%", chart:"https://stockanalysis.com/chart/RIG/" },
-        { ticker:"SOFI", company:"SoFi Technologies, Inc.", price:"$12.86", atr:"0.57", atrp:"4.43%", avgVol:"53,902,720", ma50:"14.35", maAbove:"11.59%", chart:"https://stockanalysis.com/chart/SOFI/" },
-        { ticker:"VG", company:"Venture Global, Inc.", price:"$11.735", atr:"0.50", atrp:"4.26%", avgVol:"13,344,100", ma50:"12.25", maAbove:"4.39%", chart:"https://stockanalysis.com/chart/VG/" },
-        { ticker:"TSM", company:"Taiwan Semiconductor Manufacturing Company Limited", price:"$344.1976", atr:"14.85", atrp:"4.31%", avgVol:"12,762,254", ma50:"376.00", maAbove:"9.24%", chart:"https://stockanalysis.com/chart/TSM/" },
-        { ticker:"WU", company:"The Western Union Company", price:"$5.915", atr:"0.25", atrp:"4.23%", avgVol:"12,667,578", ma50:"6.27", maAbove:"6.00%", chart:"https://stockanalysis.com/chart/WU/" }
-      ]
+  /* ---- Assets + Performance summary (from the computed account) ---- */
+  function renderAccountSummary(){
+    var a = DATA.account;
+    // Account Total on top of Assets, % = total return vs capital.
+    el('accountTotalTopValue').textContent = L.fmtUSD(account.accountValue);
+    var pctEl = el('accountTotalTopPct');
+    pctEl.textContent = '(' +
+      (account.returnPctRounded < 0 ? '-' : '+') +
+      Math.abs(account.returnPctRounded).toFixed(2) + '%)';
+    pctEl.className = 'pct ' + (account.returnPctRounded < 0 ? 'neg' : 'pos');
+    el('holdingsDatePill').textContent = a.markPill;
+    el('holdingsMeta').innerHTML =
+      'Marked <strong>' + a.markLabel + '</strong> (' + a.markDetail + ')' +
+      ' &middot; ' + a.statusNote + '. Stock positions ' +
+      L.fmtUSD(account.positionsValue) +
+      (account.sweepTicker
+        ? ' + <strong>' + account.sweepTicker + '</strong> ' +
+          L.fmtUSD(account.sweepValue) +
+          ' (cash equivalent, not counted toward max ' + log.maxPositions +
+          ' stock positions, no stop/target)'
+        : '') +
+      ' + residual cash ' + L.fmtUSD(account.cash) +
+      ' = account ' + L.fmtUSD(account.accountValue) + '.';
+
+    // Profit / Loss: open stock winners vs losers, % of capital.
+    var pl = L.profitLoss(account);
+    function summaryValue(v){
+      return L.fmtSignedUSD(v) + ' <span class="pct ' +
+        (Math.round(v * 100) === 0 ? 'zero' : (v > 0 ? 'pos' : 'neg')) + '">(' +
+        L.fmtPct(log.capital ? v / log.capital * 100 : 0) + ')</span>';
     }
-  ];
+    var profitEl = el('profitValue'), lossEl = el('lossValue');
+    profitEl.innerHTML = summaryValue(pl.profit);
+    profitEl.className = 'value ' + (pl.profit > 0 ? 'profit' : 'zero');
+    lossEl.innerHTML = summaryValue(pl.loss);
+    lossEl.className = 'value ' + (pl.loss < 0 ? 'loss' : 'zero');
+    el('profitSub').textContent = pl.winners.length
+      ? 'Open winner' + (pl.winners.length === 1 ? '' : 's') + ': ' + pl.winners.join(' + ')
+      : 'No open winners';
+    el('lossSub').textContent = pl.losers.length
+      ? 'Open loser' + (pl.losers.length === 1 ? '' : 's') + ': ' + pl.losers.join(' + ')
+      : 'No open losers';
 
-  function watchlistTable(day){
+    var day = L.dayChange(DATA.performance.points);
+    el('summaryNote').innerHTML =
+      '<strong>Paper swing trial</strong> · marked to market <strong>' +
+      a.markLabel + '</strong> · ' + a.statusNote +
+      (day
+        ? ' · day P&amp;L ' + day.last.label + ' vs ' + day.prev.label +
+          ' close <strong>' + L.fmtSignedUSD(day.amount) + '</strong>'
+        : '') +
+      ' · stock unrealized <strong>' + L.fmtSignedUSD(account.unrealized) + '</strong>' +
+      (account.sweepTicker
+        ? ', ' + account.sweepTicker + ' unrealized ' +
+          L.fmtSignedUSD(account.sweepUnrealized)
+        : '') +
+      ', realized ' + L.fmtUSD(account.realized) +
+      ' · account <strong>' + L.fmtUSD(account.accountValue) + '</strong> (' +
+      L.fmtPct(account.returnPct) + ') from a ' +
+      L.fmtUSD(log.capital).replace(/\.00$/, '') + ' start.';
+  }
+
+  /* ---- Assets: Currently Holding table + footer ---- */
+  function renderHoldings(){
+    var html = '<table class="pt-table holdings-table"><caption>Currently holding, marked ' +
+      DATA.account.markLabel + '</caption>' +
+      '<thead><tr><th scope="col">Ticker</th><th scope="col">Shares</th>' +
+      '<th scope="col">Base<br>Cost</th><th scope="col">Current Price</th>' +
+      '<th scope="col">Market<br>Value</th><th scope="col">Unrealized P&amp;L</th>' +
+      '<th scope="col" title="Percent of total account">%</th></tr></thead><tbody>';
+    if (!account.rows.length) {
+      html += '<tr><td class="empty-note" colspan="7">No holdings right now — the account is all cash.</td></tr>';
+    }
+    account.rows.forEach(function(r){
+      var p = r.position;
+      // Stop/Target is the ticker hoverover, not a column; the cash
+      // sweep explains itself instead.
+      var tip = p.cashEquivalent
+        ? 'Cash equivalent (idle-cash sweep) — not counted toward max ' +
+          log.maxPositions + ' stock positions; no stop/target.'
+        : 'Stop <span class="stop">' + L.fmtPrice(p.stop) +
+          '</span> / Target <span class="target">' + L.fmtPrice(p.target) + '</span>';
+      var tipLabel = p.cashEquivalent
+        ? p.ticker + ': cash equivalent, not counted toward max ' +
+          log.maxPositions + ' stock positions, no stop or target'
+        : p.ticker + ': Stop ' + L.fmtPrice(p.stop) +
+          ', Target ' + L.fmtPrice(p.target);
+      html += '<tr>' +
+        '<td class="ticker"><button type="button" class="ticker-btn" data-tip-html="' +
+          L.escapeAttr(tip) + '" aria-label="' + L.escapeAttr(tipLabel) +
+          '" aria-expanded="false" aria-describedby="reasonTip">' + p.ticker + '</button>' +
+          (p.cashEquivalent ? '<span class="ticker-note">Cash equivalent</span>' : '') + '</td>' +
+        '<td class="shares" data-label="Shares">' + p.shares.toLocaleString('en-US') + '</td>' +
+        '<td class="base-cost" data-label="Base Cost">' + L.fmtUSD(r.baseCost) + '</td>' +
+        '<td class="close" data-label="Current Price">' + L.fmtPrice(r.mark) + '</td>' +
+        '<td class="market" data-label="Market value">' + L.fmtUSD(r.marketValue) + '</td>' +
+        '<td class="pnl ' + L.pnlClass(r.pnl) + '" data-label="Unrealized P&amp;L">' +
+          L.fmtSignedUSD(r.pnl) + pnlPctSpan(r.pnl, r.baseCost) + '</td>' +
+        '<td class="pct-of-account" data-label="% of account" title="Percent of total account">' +
+          L.pctOfAccount(account, r.marketValue) + '</td>' +
+        '</tr>';
+    });
+    // Footer: stock positions total, residual cash, account total,
+    // each % of total account aligned in the % column. (The sweep
+    // row in the body carries its own market value and P&L, so
+    // stock total + sweep + residual cash = account total.)
+    html += '</tbody><tfoot><tr class="positions-total">' +
+      '<td class="total-label no-label" colspan="4">Stock positions total</td>' +
+      '<td class="market" data-label="Market value">' + L.fmtUSD(account.positionsValue) + '</td>' +
+      '<td class="pnl ' + L.pnlClass(account.unrealized) + '" data-label="Unrealized P&amp;L">' +
+        L.fmtSignedUSD(account.unrealized) + pnlPctSpan(account.unrealized, account.invested) + '</td>' +
+      '<td class="pct-of-account" data-label="% of account" title="Percent of total account">' +
+        L.pctOfAccount(account, account.positionsValue) + '</td>' +
+      '</tr><tr class="cash-row">' +
+      '<td class="total-label no-label" colspan="4">Residual cash</td>' +
+      '<td class="market" data-label="Market value">' + L.fmtUSD(account.cash) + '</td>' +
+      '<td class="pnl zero" data-label="Unrealized P&amp;L">&mdash;</td>' +
+      '<td class="pct-of-account" data-label="% of account" title="Percent of total account">' +
+        L.pctOfAccount(account, account.cash) + '</td>' +
+      '</tr><tr class="account-total">' +
+      '<td class="total-label no-label" colspan="4">Account total</td>' +
+      '<td class="market" data-label="Market value">' + L.fmtUSD(account.accountValue) + '</td>' +
+      '<td class="pnl zero" data-label="Unrealized P&amp;L">&mdash;</td>' +
+      '<td class="pct-of-account" data-label="% of account" title="Percent of total account">' +
+        L.pctOfAccount(account, account.accountValue) + '</td>' +
+      '</tr></tfoot></table>';
+    el('holdingsTable').innerHTML = html;
+    el('ordersTab').textContent = 'Orders(' + allOrders.length + ')';
+  }
+
+  /* ---- Orders: count line + table for the current filter ---- */
+  function renderOrders(){
+    var orders = L.filterOrders(allOrders, orderFilter);
+    var buyCount = orders.filter(function(o){ return o.side === "BUY"; }).length;
+    var sellCount = orders.length - buyCount;
+    var countLabel = orderFilter === "sold"
+      ? orders.length + ' sold stock' + (orders.length === 1 ? "" : "s")
+      : orders.length + ' ' +
+        (orderFilter === "all" ? "" : orderFilter + " ") +
+        'order' + (orders.length === 1 ? "" : "s");
+    el('orderHistoryMeta').innerHTML =
+      '<strong>' + countLabel + '</strong>' +
+      (orderFilter === "sold"
+        ? (orders.length
+            ? ' · newest first.'
+            : ' — <strong>no sells yet</strong>.')
+        : (orderFilter === "all" ? "" : ' of ' + allOrders.length + ' total') + ' · ' +
+            buyCount + ' buy' + (buyCount === 1 ? "" : "s") + ', ' +
+            sellCount + ' sell' + (sellCount === 1 ? "" : "s") +
+            (orderFilter === "all" && sellCount === 0
+              ? ' — <strong>no sells yet</strong>' : '') +
+            ' · newest first.');
+
+    // Sold view: its own sold-stocks table (headers always shown,
+    // with a clear empty row while there are no sells).
+    if (orderFilter === "sold") {
+      var soldHtml = '<table class="pt-table sold-table"><caption>Sold stocks, newest first</caption>' +
+        '<thead><tr><th scope="col">Ticker</th><th scope="col">Shares</th>' +
+        '<th scope="col">Sell Price</th><th scope="col">Amount</th>' +
+        '<th scope="col" class="when">Date &amp; time (ET)</th>' +
+        '<th scope="col">P&amp;L</th></tr></thead><tbody>';
+      if (!orders.length) {
+        soldHtml += '<tr><td class="empty-note" colspan="6"><strong>No sold stocks yet</strong> — no sells yet, every bought position is still held. Sold stocks will appear here with their sell price, amount, date/time, and P&amp;L.</td></tr>';
+      }
+      orders.forEach(function(o){
+        soldHtml += '<tr>' +
+          '<td class="ticker">' + o.ticker + reasonBtn(o.ticker, o.side, o.why) + '</td>' +
+          '<td class="shares" data-label="Shares">' + o.shares.toLocaleString('en-US') + '</td>' +
+          '<td class="price" data-label="Sell Price">' + L.fmtPrice(o.price) + '</td>' +
+          '<td class="amount" data-label="Amount">' + L.fmtUSD(o.shares * o.price) + '</td>' +
+          '<td class="when" data-label="Date &amp; time (ET)">' + o.when + '</td>' +
+          '<td class="sold-pnl ' + (typeof o.pnl === "number" ? L.pnlClass(o.pnl) : "zero") +
+            '" data-label="P&amp;L">' +
+            (typeof o.pnl === "number" ? L.fmtSignedUSD(o.pnl) : '—') + '</td>' +
+          '</tr>';
+      });
+      el('orderHistory').innerHTML = soldHtml + '</tbody></table>';
+      return;
+    }
+
+    // Bought view: its own table with a labeled Bought Price column.
+    if (orderFilter === "bought") {
+      var boughtHtml = '<table class="pt-table bought-table"><caption>Bought stocks — every buy with its bought price, newest first</caption>' +
+        '<thead><tr><th scope="col">Ticker</th><th scope="col">Shares</th>' +
+        '<th scope="col">Bought Price</th><th scope="col">Amount</th>' +
+        '<th scope="col" class="when">Date &amp; time (ET)</th>' +
+        '<th scope="col">Status</th></tr></thead><tbody>';
+      if (!orders.length) {
+        boughtHtml += '<tr><td class="empty-note" colspan="6">No bought stocks yet.</td></tr>';
+      }
+      orders.forEach(function(o){
+        boughtHtml += '<tr>' +
+          '<td class="ticker">' + o.ticker +
+            '<br><span class="side-badge ' + o.side.toLowerCase() + '">' + o.side + '</span></td>' +
+          '<td class="shares" data-label="Shares">' + o.shares.toLocaleString('en-US') + '</td>' +
+          '<td class="bought-price" data-label="Bought Price">' + L.fmtPrice(o.price) + '</td>' +
+          '<td class="amount" data-label="Amount">' + L.fmtUSD(o.shares * o.price) + '</td>' +
+          '<td class="when" data-label="Date &amp; time (ET)">' + o.when + '</td>' +
+          '<td class="reason" data-label="Status"><span class="status bought">Bought</span>' +
+            (typeof o.pnl === "number"
+              ? ' · P&amp;L <span class="pnl ' + L.pnlClass(o.pnl) + '">' + L.fmtSignedUSD(o.pnl) + '</span>'
+              : '') +
+            ' ' + reasonBtn(o.ticker, o.side, o.why) + '</td>' +
+          '</tr>';
+      });
+      el('orderHistory').innerHTML = boughtHtml + '</tbody></table>';
+      return;
+    }
+
+    var orderHtml = '<table class="pt-table order-table"><caption>Paper swing order history, newest first</caption>' +
+      '<thead><tr><th scope="col" class="when">Date &amp; time (ET)</th>' +
+      '<th scope="col">Buy/Sell</th><th scope="col">Ticker</th>' +
+      '<th scope="col">Shares</th><th scope="col">Price</th>' +
+      '<th scope="col">Amount</th><th scope="col">Stop / Target</th>' +
+      '<th scope="col">Reason / Status</th></tr></thead><tbody>';
+    if (!orders.length) {
+      orderHtml += '<tr><td class="empty-note" colspan="8">No orders yet — each buy and sell will be logged here with its date, time, price, and reason.</td></tr>';
+    }
+    orders.forEach(function(o){
+      var stopTarget = (typeof o.stop === "number" && typeof o.target === "number")
+        ? '<span class="stop">' + L.fmtPrice(o.stop) + '</span> / <span class="target">' + L.fmtPrice(o.target) + '</span>'
+        : '—';
+      var reason =
+        '<span class="status ' + o.statusClass + '">' + o.status + '</span>' +
+        (typeof o.pnl === "number"
+          ? ' · P&amp;L <span class="pnl ' + L.pnlClass(o.pnl) + '">' + L.fmtSignedUSD(o.pnl) + '</span>'
+          : '') +
+        ' ' + reasonBtn(o.ticker, o.side, o.why);
+      orderHtml += '<tr>' +
+        '<td class="when" data-label="Date &amp; time (ET)">' + o.when + '</td>' +
+        '<td class="side" data-label="Buy/Sell"><span class="side-badge ' + o.side.toLowerCase() + '">' + o.side + '</span></td>' +
+        '<td class="ticker">' + o.ticker + '</td>' +
+        '<td class="shares" data-label="Shares">' + o.shares.toLocaleString('en-US') + '</td>' +
+        '<td class="price" data-label="Price">' + L.fmtPrice(o.price) + '</td>' +
+        '<td class="amount" data-label="Amount">' + L.fmtUSD(o.shares * o.price) + '</td>' +
+        '<td class="stop-target" data-label="Stop / Target">' + stopTarget + '</td>' +
+        '<td class="reason" data-label="Reason / Status">' + reason + '</td>' +
+        '</tr>';
+    });
+    el('orderHistory').innerHTML = orderHtml + '</tbody></table>';
+  }
+
+  /* ---- History: one transactions list, oldest first ---- */
+  function renderTransactions(){
+    var txs = L.chronologicalTransactions(allOrders);
+    var buys = txs.filter(function(o){ return o.side === "BUY"; });
+    var sells = txs.filter(function(o){ return o.side === "SELL"; });
+    el('transactionMeta').innerHTML =
+      '<strong>' + txs.length + ' transaction' + (txs.length === 1 ? "" : "s") +
+      '</strong> · ' + buys.length + ' buy' + (buys.length === 1 ? "" : "s") +
+      ', ' + sells.length + ' sell' + (sells.length === 1 ? "" : "s") +
+      (sells.length === 0 ? ' — <strong>no sells yet</strong>, every bought position is still held' : '') +
+      ' · chronological, oldest first.';
+
+    var txHtml = '<table class="pt-table order-table tx-table"><caption>All transaction history, chronological</caption>' +
+      '<thead><tr><th scope="col" class="when">Date &amp; time (ET)</th>' +
+      '<th scope="col">Ticker</th>' +
+      '<th scope="col">Shares</th><th scope="col">Price</th>' +
+      '<th scope="col">Amount</th><th scope="col">Status</th>' +
+      '<th scope="col">P&amp;L</th></tr></thead><tbody>';
+    if (!txs.length) {
+      txHtml += '<tr><td class="empty-note" colspan="7">No transactions yet — each buy and sell will be logged here with its date, time, price, and status.</td></tr>';
+    }
+    txs.forEach(function(o){
+      txHtml += '<tr>' +
+        '<td class="when" data-label="Date &amp; time (ET)">' + o.when + '</td>' +
+        '<td class="ticker">' + o.ticker + '</td>' +
+        '<td class="shares" data-label="Shares">' + o.shares.toLocaleString('en-US') + '</td>' +
+        '<td class="price" data-label="Price">' + L.fmtPrice(o.price) + '</td>' +
+        '<td class="amount" data-label="Amount">' + L.fmtUSD(o.shares * o.price) + '</td>' +
+        '<td class="status-cell" data-label="Status"><span class="status ' + o.statusClass + '">' + o.status + '</span> ' +
+          reasonBtn(o.ticker, o.side, o.why) + '</td>' +
+        '<td class="tx-pnl ' + (typeof o.pnl === "number" ? L.pnlClass(o.pnl) : "zero") +
+          '" data-label="P&amp;L">' +
+          (typeof o.pnl === "number" ? L.fmtSignedUSD(o.pnl) : '—') + '</td>' +
+        '</tr>';
+    });
+    el('transactionHistory').innerHTML = txHtml + '</tbody></table>';
+  }
+
+  /* ---- Watchlist (latest day only) ---- */
+  function renderWatchlist(){
+    var day = DATA.watchlist;
+    el('watchlistDate').textContent = day.datePill;
+    el('watchlistTip').innerHTML = day.metaHtml ||
+      ('Screened <strong>' + day.dateLabel + '</strong> morning from <strong>' +
+      day.closeLabel + '</strong> · ' + day.source + ' · <strong>' + day.passed +
+      '</strong> stocks passed all three criteria · Top 5 by Average Volume');
+    el('watchlistCriteria').innerHTML =
+      (day.criteriaHtml || []).map(function(c){ return '<span>' + c + '</span>'; }).join('');
+    if (day.noteHtml) el('watchlistNote').innerHTML = day.noteHtml;
     var html = '<table class="wl-table"><caption>Top 5 watchlist for ' + day.dateLabel + '</caption>' +
       '<thead><tr>' +
       '<th scope="col">Ticker</th><th scope="col">Price</th><th scope="col">ATR</th>' +
@@ -1349,33 +1915,327 @@
         '<td class="chart" data-label="Chart"><a href="' + r.chart + '" target="_blank" rel="noopener noreferrer" aria-label="' + r.ticker + ' chart on StockAnalysis.com">Chart &#8599;</a></td>' +
         '</tr>';
     });
-    return html + '</tbody></table>';
+    el('latestWatchlist').innerHTML = html + '</tbody></table>';
   }
 
-  function renderWatchlist(){
-    var latest = WATCHLIST_DAYS[0];
-    document.getElementById('watchlistDate').textContent = latest.datePill;
-    // Screening details go in the heading hoverover, not on the page.
-    document.getElementById('watchlistTip').innerHTML = latest.metaHtml ||
-      ('Screened <strong>' + latest.dateLabel + '</strong> morning from <strong>' +
-      latest.closeLabel + '</strong> · ' + latest.source + ' · <strong>' + latest.passed +
-      '</strong> stocks passed all three criteria · Top 5 by Average Volume');
-    if (latest.noteHtml) document.getElementById('watchlistNote').innerHTML = latest.noteHtml;
-    document.getElementById('latestWatchlist').innerHTML = watchlistTable(latest);
+  /* ---- Strategy notes ---- */
+  function renderStrategy(){
+    var s = DATA.strategy;
+    var html =
+      '<div class="paper-head">' +
+      '<h2 id="paperTitle">Paper Swing Trades</h2>' +
+      '<span class="review-pill">' + s.latestPill + '</span></div>' +
+      '<p class="paper-meta">' + s.introHtml + '</p>';
+    s.checks.forEach(function(check){
+      html += '<div class="paper-status" aria-label="' + L.escapeAttr(check.ariaLabel) + '">' +
+        '<h3>' + check.title + '</h3>' +
+        check.paragraphsHtml.map(function(p){ return '<p>' + p + '</p>'; }).join('') +
+        '</div>';
+    });
+    if (s.skippedHtml) html += '<p class="paper-note">' + s.skippedHtml + '</p>';
+    el('strategyContent').innerHTML = html;
+    el('strategyRules').innerHTML = s.rulesHtml || '';
   }
-  renderWatchlist();
 
-  // Hoverover tap/click support: hover and keyboard focus show the
-  // tooltip via CSS; tapping the heading toggles the .open class so
-  // touch users can open and close it. Tapping elsewhere or pressing
-  // Escape closes it.
+  /* ---- Rate of return: heading, calc text, chart, chips.
+     Series math is PL_LOGIC.returnSeries; this draws it. One node
+     per day, tooltip-only exact values, index lines all drawn the
+     same way from the shared 0.00% origin with endpoint dots. ---- */
+  function renderCalcText(){
+    var pts = DATA.performance.points;
+    var list = pts.map(function(pt, i){
+      var pct = log.capital ? (pt.value / log.capital - 1) * 100 : 0;
+      return (i === 0 ? pt.dateLabel : pt.label) + ' ' + L.fmtUSD(pt.value) +
+        ' (' + L.fmtPct(pct) + (pt.calcNote ? ', ' + pt.calcNote : '') + ')';
+    }).join(', ');
+    el('rorCalcText').textContent =
+      'Cumulative return = account value ÷ ' +
+      L.fmtUSD(log.capital).replace(/\.00$/, '') +
+      ' starting capital − 1, one point per trading day: ' + list + '. ' +
+      'Each index line starts at 0.00% on ' + pts[0].dateLabel +
+      ', the same origin as the account line, and each later daily ' +
+      'point is its % change from its ' + pts[0].dateLabel + ' close. ' +
+      'No deposits or withdrawals, so no cash-flow adjustment is ' +
+      'needed. Use 3M / 1Y / 2025 / YTD / Max to select a time ' +
+      'range: the account and each index are rebased to 0% at the ' +
+      'first point inside the selected window. The account started ' +
+      pts[0].dateLabel + ', so there is no account data before that ' +
+      'date. Hover, tap, or drag in the chart to see each visible ' +
+      "line's value at a date. Tap a chip below to show or hide an index.";
+  }
+
+  function renderReturnChips(accountLastPct, indexLastPcts){
+    var chips = '<span class="ror-chip" aria-label="Your account, always shown">' +
+      '<span class="dot-swatch" style="background:#3f8cff"></span>Your account ' +
+      '<span class="chip-pct">' +
+      (accountLastPct === null ? '—' : L.fmtPct(accountLastPct)) + '</span></span>';
+    DATA.performance.indexSeries.forEach(function(series, si){
+      var latest = indexLastPcts[si];
+      chips += '<button type="button" class="ror-chip" data-index-chip="' + series.id + '" ' +
+        'aria-pressed="' + (indexVisible[series.id] ? 'true' : 'false') + '" ' +
+        'aria-label="Toggle ' + series.name + ' line">' +
+        '<span class="dot-swatch" style="background:' + series.color + '"></span>' + series.name +
+        ' <span class="chip-pct">' + (latest === null ? '—' : L.fmtPct(latest)) + '</span>' +
+        '</button>';
+    });
+    el('rorChips').innerHTML = chips;
+    document.querySelectorAll('[data-index-chip]').forEach(function(chip){
+      chip.addEventListener('click', function(){
+        var id = chip.getAttribute('data-index-chip');
+        indexVisible[id] = !indexVisible[id];
+        renderReturnChart();
+      });
+    });
+  }
+
+  function renderReturnChart(){
+    document.querySelectorAll('[data-range]').forEach(function(btn){
+      btn.setAttribute('aria-pressed',
+        btn.getAttribute('data-range') === selectedRange ? 'true' : 'false');
+    });
+    var series = L.returnSeries(DATA.performance, selectedRange);
+    var points = series.points, accountPct = series.accountPct,
+        indexPct = series.indexPct, lastPct = series.lastPct;
+
+    // Empty window: no line, no invented history.
+    if (series.empty) {
+      var emptyValue = el('rorHeadingValue');
+      emptyValue.textContent = '—';
+      emptyValue.className = 'ror-heading-value none';
+      el('rorTitleTip').textContent =
+        'Your account had no data in ' + selectedRange +
+        ' — it started ' + series.accountStartLabel + '.';
+      el('rorRangeNote').textContent =
+        selectedRange + ' · account started ' + series.accountStartLabel + '.';
+      el('rorHoverHint').hidden = true;
+      el('rorChart').innerHTML =
+        '<div class="ror-empty"><strong>No account data in ' +
+        selectedRange + '.</strong><br>Account started ' +
+        series.accountStartLabel + '.</div>';
+      renderReturnChips(null, DATA.performance.indexSeries.map(function(){ return null; }));
+      return;
+    }
+
+    var headingValue = el('rorHeadingValue');
+    headingValue.textContent = L.fmtPct(lastPct);
+    headingValue.className = 'ror-heading-value' + (lastPct < 0 ? ' neg' : '');
+    el('rorTitleTip').innerHTML =
+      'Your account had a cumulative rate of return of ' +
+      '<span class="ror-value' + (lastPct < 0 ? ' neg' : '') + '">' +
+      L.fmtPct(lastPct) + '</span> from ' + points[0].dateLabel +
+      ' to ' + points[points.length - 1].dateLabel + '.';
+    el('rorRangeNote').textContent =
+      selectedRange === 'Max'
+        ? 'Max · since ' + series.accountStartLabel + '.'
+        : selectedRange + ' · data from ' +
+          L.fmtDate(L.parseDate(points[0].date)) + '.';
+
+    // Plot geometry (SVG viewBox units; scales to container width).
+    var W = 520, H = 250, left = 14, right = 58, top = 18, bottom = 34;
+    var plotW = W - left - right, plotH = H - top - bottom;
+    var n = points.length;
+    function xAt(i){ return left + (n === 1 ? plotW / 2 : plotW * i / (n - 1)); }
+    var domain = L.chartDomain(accountPct, indexPct,
+                               DATA.performance.indexSeries, indexVisible);
+    var step = domain.step, yMin = domain.yMin, yMax = domain.yMax;
+    function yAt(v){ return top + plotH * (yMax - v) / (yMax - yMin); }
+
+    var svg = '<svg class="ror-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" ' +
+      'aria-label="Cumulative rate of return chart, ' + selectedRange + ' range: your account ' +
+      accountPct.map(function(v, i){ return points[i].label + ' ' + L.fmtPct(v); }).join(', ') +
+      '. Indexes start at 0% at the first point in the selected range.">';
+    for (var tick = yMin; tick <= yMax + 1e-9; tick += step) {
+      var y = yAt(tick), isZero = Math.abs(tick) < 1e-9;
+      svg += '<line x1="' + left + '" x2="' + (left + plotW) + '" y1="' + y + '" y2="' + y + '" ' +
+        'stroke="' + (isZero ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.10)') + '" stroke-width="1"' +
+        (isZero ? ' stroke-dasharray="2 4"' : '') + '/>' +
+        '<text x="' + (left + plotW + 8) + '" y="' + (y + 4) + '" font-size="12" fill="#8b96ad">' +
+        (Math.round(tick * 100) === 0 ? '0%' : (tick > 0 ? '+' : '') + tick.toFixed(step < 1 ? 1 : 0) + '%') +
+        '</text>';
+    }
+    // Date axis: at most five labels, always first and last.
+    var dateStep = Math.max(1, Math.ceil((n - 1) / 4));
+    points.forEach(function(pt, i){
+      if (i % dateStep !== 0 && i !== n - 1) return;
+      var anchor = i === 0 ? 'start' : (i === n - 1 ? 'end' : 'middle');
+      var d = L.parseDate(pt.date);
+      svg += '<text x="' + xAt(i) + '" y="' + (H - 10) + '" font-size="12" fill="#8b96ad" ' +
+        'text-anchor="' + anchor + '">' +
+        L.MONTH_NAMES[d.getUTCMonth()] + ' ' + d.getUTCDate() + '</text>';
+    });
+    // One polyline per series; gaps (null) break the line.
+    function seriesSvg(pcts, color, width, id){
+      var out = '', segment = [];
+      function flush(){
+        if (segment.length > 1) {
+          out += '<polyline data-series="' + id + '" fill="none" stroke="' + color + '" stroke-width="' + width + '" ' +
+            'stroke-linejoin="round" stroke-linecap="round" points="' + segment.join(' ') + '"/>';
+        }
+        segment = [];
+      }
+      pcts.forEach(function(v, i){
+        if (v === null) { flush(); return; }
+        segment.push(xAt(i).toFixed(1) + ',' + yAt(v).toFixed(1));
+      });
+      flush();
+      return out;
+    }
+    DATA.performance.indexSeries.forEach(function(s, si){
+      if (indexVisible[s.id]) svg += seriesSvg(indexPct[si], s.color, 2.1, s.id);
+    });
+    svg += seriesSvg(accountPct, '#3f8cff', 2.6, 'account');
+    // Shared origin ring: account and all indexes start at 0.00%.
+    svg += '<circle data-series-origin="all" cx="' + xAt(0).toFixed(1) + '" cy="' + yAt(0).toFixed(1) +
+      '" r="4.5" fill="#0a1120" stroke="#ffffff" stroke-width="2"/>';
+    DATA.performance.indexSeries.forEach(function(s, si){
+      if (!indexVisible[s.id]) return;
+      var lastI = -1;
+      indexPct[si].forEach(function(v, i){ if (v !== null) lastI = i; });
+      if (lastI < 0) return;
+      svg += '<circle data-series-end="' + s.id + '" cx="' + xAt(lastI).toFixed(1) +
+        '" cy="' + yAt(indexPct[si][lastI]).toFixed(1) + '" r="4" fill="' + s.color +
+        '" stroke="#0a1120" stroke-width="1.5"/>';
+    });
+    // Only the account line's latest value is labeled, above-left
+    // of its end point (below it sit the lower index endpoints).
+    var labelY = yAt(lastPct) - 12;
+    if (labelY < top + 12) labelY = yAt(lastPct) + 26;
+    svg += '<circle data-series-end="account" cx="' + xAt(n - 1).toFixed(1) + '" cy="' + yAt(lastPct).toFixed(1) +
+      '" r="4" fill="#3f8cff" stroke="#0a1120" stroke-width="1.5"/>' +
+      '<text x="' + (xAt(n - 1) - 8) + '" y="' + labelY + '" font-size="13" ' +
+      'font-weight="800" fill="#7db8ff" text-anchor="end">' + L.fmtPct(lastPct) + '</text>';
+    // Hover guide: vertical line + a dot on each visible line,
+    // snapping to the nearest date; the HTML tooltip lists every
+    // visible line's exact % there. Hidden until hover/tap/drag.
+    svg += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="transparent"/>';
+    svg += '<g class="ror-guide" visibility="hidden" pointer-events="none">' +
+      '<line class="ror-guide-line" y1="' + top + '" y2="' + (top + plotH) + '" ' +
+      'stroke="rgba(255,255,255,.65)" stroke-width="1" stroke-dasharray="3 3"/>';
+    DATA.performance.indexSeries.forEach(function(s){
+      if (!indexVisible[s.id]) return;
+      svg += '<circle class="ror-guide-dot" data-guide-dot="' + s.id + '" r="5" ' +
+        'fill="' + s.color + '" stroke="#0a1120" stroke-width="2"/>';
+    });
+    svg += '<circle class="ror-guide-dot" data-guide-dot="account" r="5.5" ' +
+      'fill="#3f8cff" stroke="#0a1120" stroke-width="2"/></g>';
+    svg += '</svg>';
+    el('rorHoverHint').hidden = false;
+    el('rorChart').innerHTML =
+      '<div class="ror-chart-wrap" tabindex="0" ' +
+      'aria-label="Rate of return chart. Hover, tap, drag, or use the arrow keys to see each line value at a date.">' +
+      svg + '<div class="ror-tip" role="tooltip"></div></div>';
+
+    (function wireChartHover(){
+      var wrap = document.querySelector('#rorChart .ror-chart-wrap');
+      var chartSvg = wrap.querySelector('.ror-chart');
+      var tip = wrap.querySelector('.ror-tip');
+      var guide = wrap.querySelector('.ror-guide');
+      var guideLine = wrap.querySelector('.ror-guide-line');
+      var activeIndex = -1;
+      function showPoint(i){
+        activeIndex = i;
+        var x = xAt(i);
+        guide.setAttribute('visibility', 'visible');
+        guideLine.setAttribute('x1', x);
+        guideLine.setAttribute('x2', x);
+        wrap.querySelectorAll('[data-guide-dot]').forEach(function(dot){
+          var id = dot.getAttribute('data-guide-dot');
+          var v = null;
+          if (id === 'account') {
+            v = accountPct[i];
+          } else {
+            DATA.performance.indexSeries.forEach(function(s, si){
+              if (s.id === id) v = indexPct[si][i];
+            });
+          }
+          if (v === null) {
+            dot.setAttribute('visibility', 'hidden');
+          } else {
+            dot.setAttribute('visibility', 'visible');
+            dot.setAttribute('cx', x);
+            dot.setAttribute('cy', yAt(v));
+          }
+        });
+        function valClass(v){
+          return v === null ? '' : (v < 0 ? ' neg' : ' pos');
+        }
+        var rows = '<div class="ror-tip-date">' + points[i].dateLabel + '</div>' +
+          '<div class="ror-tip-row account">' +
+          '<span class="dot-swatch" style="background:#3f8cff"></span>' +
+          '<span class="ror-tip-name">Your account</span>' +
+          '<span class="ror-tip-val' + valClass(accountPct[i]) + '">' +
+          L.fmtPct(accountPct[i]) + '</span></div>';
+        DATA.performance.indexSeries.forEach(function(s, si){
+          if (!indexVisible[s.id]) return;
+          var v = indexPct[si][i];
+          rows += '<div class="ror-tip-row">' +
+            '<span class="dot-swatch" style="background:' + s.color + '"></span>' +
+            '<span class="ror-tip-name">' + s.name + '</span>' +
+            '<span class="ror-tip-val' + valClass(v) + '">' +
+            (v === null ? '—' : L.fmtPct(v)) + '</span></div>';
+        });
+        tip.innerHTML = rows;
+        tip.classList.add('show');
+        var wrapW = wrap.clientWidth;
+        var tipW = tip.offsetWidth;
+        var xPx = x / W * wrapW;
+        var leftPx = xPx < wrapW / 2 ? xPx + 14 : xPx - tipW - 14;
+        leftPx = Math.max(4, Math.min(leftPx, wrapW - tipW - 4));
+        tip.style.left = leftPx + 'px';
+      }
+      function hidePoint(){
+        activeIndex = -1;
+        guide.setAttribute('visibility', 'hidden');
+        tip.classList.remove('show');
+      }
+      function showAtClientX(clientX){
+        var rect = chartSvg.getBoundingClientRect();
+        if (!rect.width) return;
+        var xSvg = (clientX - rect.left) / rect.width * W;
+        var nearest = 0, best = Infinity;
+        points.forEach(function(pt, i){
+          var d = Math.abs(xAt(i) - xSvg);
+          if (d < best) { best = d; nearest = i; }
+        });
+        showPoint(nearest);
+      }
+      wrap.addEventListener('pointermove', function(e){ showAtClientX(e.clientX); });
+      wrap.addEventListener('pointerdown', function(e){ showAtClientX(e.clientX); });
+      wrap.addEventListener('pointerleave', function(e){
+        if (e.pointerType === 'mouse') hidePoint();
+      });
+      wrap.addEventListener('pointercancel', hidePoint);
+      document.addEventListener('pointerdown', function onDocDown(e){
+        if (!wrap.isConnected) {
+          document.removeEventListener('pointerdown', onDocDown);
+          return;
+        }
+        if (!wrap.contains(e.target)) hidePoint();
+      });
+      wrap.addEventListener('focus', function(){
+        if (wrap.matches(':focus-visible')) showPoint(n - 1);
+      });
+      wrap.addEventListener('blur', hidePoint);
+      wrap.addEventListener('keydown', function(e){
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          var next = activeIndex < 0 ? n - 1 :
+            activeIndex + (e.key === 'ArrowRight' ? 1 : -1);
+          showPoint(Math.max(0, Math.min(n - 1, next)));
+        } else if (e.key === 'Escape') {
+          hidePoint();
+        }
+      });
+    })();
+
+    renderReturnChips(lastPct, L.indexLastPcts(indexPct));
+  }
+
+  /* ---- Heading hoverovers (Watchlist, Rate of return): hover and
+     keyboard focus show via CSS; tap toggles .open; explicit close
+     (.closed) wins over hover/focus until re-armed. ---- */
   (function(){
-    // Every heading hoverover (Daily Watchlist, Rate of return).
     var wraps = document.querySelectorAll('.wl-tip-wrap');
-    // suppress=true is an explicit close: .closed overrides the
-    // hover / focus-within CSS (a tap leaves the heading button
-    // focused, which would otherwise keep the tooltip up over
-    // the controls below), and the button is blurred.
     function setOpen(wrap, open, suppress){
       wrap.classList.toggle('open', open);
       wrap.classList.toggle('closed', !!suppress && !open);
@@ -1387,7 +2247,6 @@
     }
     wraps.forEach(function(wrap){
       var btn = wrap.querySelector('.wl-tip-btn');
-      // Re-arm hover/focus display after an explicit close.
       wrap.addEventListener('mouseleave', function(){
         wrap.classList.remove('closed');
       });
@@ -1416,1072 +2275,15 @@
     });
   })();
 
-  // ---- Rate of return ---------------------------------------------------
-  // Cumulative return % of the paper account, broker-style, at the
-  // top of Performance (Jeff, Dec 23, 2026). RETURN_POINTS is the
-  // single source for the heading %, the account line, and its
-  // labels. One node per trading day only (Jeff, Dec 29, 2026:
-  // no intraday duplicates such as Dec 28 morning / midday /
-  // close as separate points) -- append or update one entry per
-  // day (the day's close, or the latest mark while the day is
-  // still open) and the chart, heading %, and axis recompute.
-  // Return % is value / starting capital - 1; there are no
-  // deposits or withdrawals to adjust for.
-  //   Dec 21, 2026  $100,000.00  =  0.00%  (origin)
-  //   Dec 22, 2026  $100,394.50  = +0.39%  (close)
-  //   Dec 23, 2026  $100,732.50  = +0.73%  (close)
-  //   Dec 24, 2026  $101,279.50  = +1.28%  (close)
-  //   Dec 28, 2026  $100,843.98  = +0.84%  (close)
-  //   Dec 29, 2026  $100,202.18  = +0.20%  (latest mark)
-  // INDEX_SERIES holds verifiable index levels only: every
-  // index starts at 0.00% on Dec 21, 2026, the same origin as
-  // the account line, and each later point is level / Dec 21
-  // close - 1 (Dec 22: DJIA -0.04%, NASDAQ -1.08%, S&P 500
-  // -0.42%, Russell 2000 -0.70%; Dec 23: +0.62%, +0.05%,
-  // +0.40%, -0.26%; Dec 24 close: +1.48%, +0.68%, +1.11%,
-  // +0.21%; Dec 28 close: +1.37%, +0.29%, +0.95%, -0.13%;
-  // Dec 29 intraday: +1.23%, -0.16%, +0.56%, -0.36%).
-  // Levels align with RETURN_POINTS by index, one per day:
-  // Dec 21 origin (Dec 21 close level, 0.00%), Dec 22 / 23 /
-  // 24 / 28 closes, and the Dec 29 latest level. Dec 24
-  // closes: DJIA 50,539.15, NASDAQ 25,187.15, S&P 500
-  // 7,430.93, Russell 2000 2,701.40. Dec 28 closes: DJIA
-  // 50,481.92, NASDAQ 25,090.63, S&P 500 7,418.97, Russell
-  // 2000 2,692.19. Append one matching level per new day;
-  // never invent a line.
-  var RETURN_START_CAPITAL = 100000;
-  // Each point carries its ISO date so the time-range selector can
-  // filter by window; label is the short axis label, dateLabel the
-  // full date used in the heading hoverover.
-  var RETURN_POINTS = [
-    { date: "2026-12-21", label: "Dec 21", dateLabel: "Dec 21, 2026", value: 100000 },
-    { date: "2026-12-22", label: "Dec 22", dateLabel: "Dec 22, 2026", value: 100394.50 },
-    { date: "2026-12-23", label: "Dec 23", dateLabel: "Dec 23, 2026", value: 100732.50 },
-    { date: "2026-12-24", label: "Dec 24", dateLabel: "Dec 24, 2026", value: 101279.50 },
-    { date: "2026-12-28", label: "Dec 28", dateLabel: "Dec 28, 2026", value: 100843.98 },
-    { date: "2026-12-29", label: "Dec 29", dateLabel: "Dec 29, 2026", value: 100202.18 }
-  ];
-  var INDEX_SERIES = [
-    { id: "djia",    name: "DJIA",         color: "#8fbf5a", closes: [49799.83, 49781.23, 50106.46, 50539.15, 50481.92, 50411.75] },
-    { id: "nasdaq",  name: "NASDAQ",       color: "#d06a9c", closes: [25017.28, 24745.98, 25028.96, 25187.15, 25090.63, 24978.26] },
-    { id: "sp500",   name: "S&P 500\u00AE", color: "#b7a6f5", closes: [7349.16, 7318.07, 7378.44, 7430.93, 7418.97, 7390.29] },
-    { id: "russell", name: "Russell 2000\u00AE", color: "#e08a3c", closes: [2695.66, 2676.87, 2688.78, 2701.40, 2692.19, 2686.03] }
-  ];
-  var indexVisible = { djia: true, nasdaq: true, sp500: true, russell: true };
-
-  // ---- Time-range selection (3M / 1Y / 2025 / YTD / Max) -----------
-  // Broker-style selector (Jeff, Dec 23, 2026). Windows are anchored
-  // to the latest account point (Dec 29, 2026):
-  //   3M    last 3 months        Sep 29, 2026 - Dec 29, 2026
-  //   1Y    last year            Dec 29, 2025 - Dec 29, 2026
-  //   2025  calendar year 2025   Jan 1, 2025  - Dec 31, 2025
-  //   YTD   year to date         Jan 1, 2026  - Dec 29, 2026
-  //   Max   everything on record (default, so the data shows)
-  // The account started Dec 21, 2026, so today every window except
-  // 2025 contains the same Dec 21-29 points, and 2025 is empty.
-  // That is stated on the page rather than padded with invented
-  // history; as new points are appended the windows fill in.
-  var selectedRange = "Max";
-  function parseDate(iso){
-    var parts = iso.split("-");
-    return new Date(Date.UTC(+parts[0], +parts[1] - 1, +parts[2]));
-  }
-  var MONTH_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-  function fmtDate(d){
-    return MONTH_NAMES[d.getUTCMonth()] + " " + d.getUTCDate() + ", " + d.getUTCFullYear();
-  }
-  function rangeWindow(range){
-    var latest = parseDate(RETURN_POINTS[RETURN_POINTS.length - 1].date);
-    var start, end = latest;
-    if (range === "3M") {
-      start = new Date(Date.UTC(latest.getUTCFullYear(), latest.getUTCMonth() - 3, latest.getUTCDate()));
-    } else if (range === "1Y") {
-      start = new Date(Date.UTC(latest.getUTCFullYear() - 1, latest.getUTCMonth(), latest.getUTCDate()));
-    } else if (range === "2025") {
-      start = new Date(Date.UTC(2025, 0, 1));
-      end = new Date(Date.UTC(2025, 11, 31));
-    } else if (range === "YTD") {
-      start = new Date(Date.UTC(latest.getUTCFullYear(), 0, 1));
-    } else { // Max
-      start = parseDate(RETURN_POINTS[0].date);
-    }
-    return { start: start, end: end };
-  }
-
-  function fmtPct(v){
-    // Half-up at 2 decimals with a tiny epsilon, so a value
-    // stored just below a .xx5 boundary in binary still rounds
-    // up to the correct displayed %.
-    var rounded = Math.round((Math.abs(v) + 1e-9) * 100) / 100;
-    if (rounded === 0) return "0.00%";
-    return (v > 0 ? "+" : "-") + rounded.toFixed(2) + "%";
-  }
-
-  function renderReturnChart(){
-    // Keep the selector buttons in sync with the chosen range.
-    document.querySelectorAll('[data-range]').forEach(function(btn){
-      btn.setAttribute('aria-pressed',
-        btn.getAttribute('data-range') === selectedRange ? 'true' : 'false');
-    });
-
-    // Filter the account points to the selected window. Index
-    // closes line up with RETURN_POINTS by index, so the same
-    // subset of indexes applies to every series.
-    var win = rangeWindow(selectedRange);
-    var idx = [];
-    RETURN_POINTS.forEach(function(pt, i){
-      var d = parseDate(pt.date);
-      if (d >= win.start && d <= win.end) idx.push(i);
-    });
-    var points = idx.map(function(i){ return RETURN_POINTS[i]; });
-    var accountStartLabel = RETURN_POINTS[0].dateLabel;
-
-    // Empty window (2025 today): no line, no invented history --
-    // say plainly that the account had not started yet.
-    if (points.length === 0) {
-      // No return for this range: heading shows an em dash and the
-      // hoverover says why, instead of a made-up %.
-      var emptyValue = document.getElementById('rorHeadingValue');
-      emptyValue.textContent = '\u2014';
-      emptyValue.className = 'ror-heading-value none';
-      document.getElementById('rorTitleTip').textContent =
-        'Your account had no data in ' + selectedRange +
-        ' \u2014 it started ' + accountStartLabel + '.';
-      document.getElementById('rorRangeNote').textContent =
-        selectedRange + ' \u00b7 account started ' + accountStartLabel + '.';
-      document.getElementById('rorHoverHint').hidden = true;
-      document.getElementById('rorChart').innerHTML =
-        '<div class="ror-empty"><strong>No account data in ' +
-        selectedRange + '.</strong><br>Account started ' +
-        accountStartLabel + '.</div>';
-      renderReturnChips(null, INDEX_SERIES.map(function(){ return null; }));
-      return;
-    }
-
-    // Rebase to the first point inside the window: that point is
-    // 0% and later points are value / first value - 1. (When the
-    // window includes the account start, the first value is the
-    // $100,000 starting capital, as before.)
-    var baseValue = points[0].value;
-    var accountPct = points.map(function(pt){
-      return (pt.value / baseValue - 1) * 100;
-    });
-    // Index return % per point in the window: 0% at the first
-    // point inside the window (the Dec 21, 2026 origin, at each
-    // index's Dec 21 close level, today); null where no level
-    // is recorded.
-    var indexPct = INDEX_SERIES.map(function(series){
-      var base = null;
-      return idx.map(function(i){
-        var close = series.closes[i];
-        if (typeof close !== "number") return null;
-        if (base === null) base = close;
-        return (close / base - 1) * 100;
-      });
-    });
-
-    // Heading % + hoverover sentence from the first and last
-    // points actually in the window (never claiming dates the
-    // account did not exist), e.g. heading "Rate of return
-    // +0.37%" (green; red if negative) and hoverover "Your
-    // account had a cumulative rate of return of +0.37% from
-    // Dec 21, 2026 to Dec 23, 2026."
-    var lastPct = accountPct[accountPct.length - 1];
-    var headingValue = document.getElementById('rorHeadingValue');
-    headingValue.textContent = fmtPct(lastPct);
-    headingValue.className =
-      'ror-heading-value' + (lastPct < 0 ? ' neg' : '');
-    document.getElementById('rorTitleTip').innerHTML =
-      'Your account had a cumulative rate of return of ' +
-      '<span class="ror-value' + (lastPct < 0 ? ' neg' : '') + '">' +
-      fmtPct(lastPct) + '</span> from ' + points[0].dateLabel +
-      ' to ' + points[points.length - 1].dateLabel + '.';
-    // One short line under the range buttons (Jeff, Dec 29, 2026:
-    // the old two-line YTD window explanation was clutter). The
-    // full dates stay in the heading hoverover and the tooltip.
-    document.getElementById('rorRangeNote').textContent =
-      selectedRange === 'Max'
-        ? 'Max \u00b7 since ' + accountStartLabel + '.'
-        : selectedRange + ' \u00b7 data from ' +
-          fmtDate(parseDate(points[0].date)) + '.';
-
-    // Plot geometry (SVG viewBox units; scales to container width).
-    var W = 520, H = 250, left = 14, right = 58, top = 18, bottom = 34;
-    var plotW = W - left - right, plotH = H - top - bottom;
-    var n = points.length;
-    function xAt(i){ return left + (n === 1 ? plotW / 2 : plotW * i / (n - 1)); }
-
-    // Y domain from the data (account + visible indexes + 0%),
-    // padded, with ticks every 0.5% (wider step if the range grows).
-    var values = accountPct.concat([0]);
-    INDEX_SERIES.forEach(function(series, si){
-      if (!indexVisible[series.id]) return;
-      indexPct[si].forEach(function(v){ if (v !== null) values.push(v); });
-    });
-    var minV = Math.min.apply(null, values), maxV = Math.max.apply(null, values);
-    var step = 0.5;
-    while ((maxV - minV) / step > 6) step *= 2;
-    var yMin = Math.floor((minV - step * 0.4) / step) * step;
-    var yMax = Math.ceil((maxV + step * 0.4) / step) * step;
-    if (yMax === yMin) { yMax += step; yMin -= step; }
-    function yAt(v){ return top + plotH * (yMax - v) / (yMax - yMin); }
-
-    var svg = '<svg class="ror-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" ' +
-      'aria-label="Cumulative rate of return chart, ' + selectedRange + ' range: your account ' +
-      accountPct.map(function(v, i){ return points[i].label + ' ' + fmtPct(v); }).join(', ') +
-      '. Indexes start at 0% at the first point in the selected range.">';
-    // Gridlines + % axis labels on the right, broker-style; the 0%
-    // baseline is dashed and stronger.
-    for (var tick = yMin; tick <= yMax + 1e-9; tick += step) {
-      var y = yAt(tick), isZero = Math.abs(tick) < 1e-9;
-      svg += '<line x1="' + left + '" x2="' + (left + plotW) + '" y1="' + y + '" y2="' + y + '" ' +
-        'stroke="' + (isZero ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.10)') + '" stroke-width="1"' +
-        (isZero ? ' stroke-dasharray="2 4"' : '') + '/>' +
-        '<text x="' + (left + plotW + 8) + '" y="' + (y + 4) + '" font-size="12" fill="#8b96ad">' +
-        (Math.round(tick * 100) === 0 ? '0%' : (tick > 0 ? '+' : '') + tick.toFixed(step < 1 ? 1 : 0) + '%') +
-        '</text>';
-    }
-    // Date axis: at most five short date labels, evenly spaced
-    // and always including the first and last day, so they never
-    // collide at phone width. One node per day, so the hover
-    // tooltip header is just the date (e.g. "Dec 28, 2026").
-    var dateStep = Math.max(1, Math.ceil((n - 1) / 4));
-    points.forEach(function(pt, i){
-      if (i % dateStep !== 0 && i !== n - 1) return;
-      var anchor = i === 0 ? 'start' : (i === n - 1 ? 'end' : 'middle');
-      var d = parseDate(pt.date);
-      svg += '<text x="' + xAt(i) + '" y="' + (H - 10) + '" font-size="12" fill="#8b96ad" ' +
-        'text-anchor="' + anchor + '">' +
-        MONTH_NAMES[d.getUTCMonth()] + ' ' + d.getUTCDate() + '</text>';
-    });
-    // One polyline per series, no per-point dots or % labels
-    // (Jeff, Dec 29, 2026: they overlapped each other and the
-    // lines). Exact values live in the hover / tap tooltip
-    // below. Gaps (null) break the line instead of interpolating
-    // across missing data.
-    function seriesSvg(pcts, color, width, id){
-      var out = '', segment = [];
-      function flush(){
-        if (segment.length > 1) {
-          out += '<polyline data-series="' + id + '" fill="none" stroke="' + color + '" stroke-width="' + width + '" ' +
-            'stroke-linejoin="round" stroke-linecap="round" points="' + segment.join(' ') + '"/>';
-        }
-        segment = [];
-      }
-      pcts.forEach(function(v, i){
-        if (v === null) { flush(); return; }
-        segment.push(xAt(i).toFixed(1) + ',' + yAt(v).toFixed(1));
-      });
-      flush();
-      return out;
-    }
-    // Every index line is drawn the same way (Jeff, Dec 29, 2026:
-    // Russell 2000 looked fixed but DJIA / NASDAQ / S&P 500 did
-    // not): same Dec 21, 2026 0.00% origin, same Dec 22 / 23 /
-    // 24 / 28 / 29 points, same width, and an endpoint dot in
-    // the line's color at its latest point (Dec 29 today: DJIA
-    // +1.23%, NASDAQ -0.16%, S&P 500 +0.56%, Russell 2000
-    // -0.36%) so each line's start and end are visible at phone
-    // width, not just Russell's orange. No per-point % labels.
-    INDEX_SERIES.forEach(function(series, si){
-      if (indexVisible[series.id]) svg += seriesSvg(indexPct[si], series.color, 2.1, series.id);
-    });
-    svg += seriesSvg(accountPct, '#3f8cff', 2.6, 'account');
-    // Shared origin ring: account and all four indexes start at
-    // the same first point, 0.00% on Dec 21, 2026.
-    svg += '<circle data-series-origin="all" cx="' + xAt(0).toFixed(1) + '" cy="' + yAt(0).toFixed(1) +
-      '" r="4.5" fill="#0a1120" stroke="#ffffff" stroke-width="2"/>';
-    INDEX_SERIES.forEach(function(series, si){
-      if (!indexVisible[series.id]) return;
-      var lastI = -1;
-      indexPct[si].forEach(function(v, i){ if (v !== null) lastI = i; });
-      if (lastI < 0) return;
-      svg += '<circle data-series-end="' + series.id + '" cx="' + xAt(lastI).toFixed(1) +
-        '" cy="' + yAt(indexPct[si][lastI]).toFixed(1) + '" r="4" fill="' + series.color +
-        '" stroke="#0a1120" stroke-width="1.5"/>';
-    });
-    // Only the account line's latest value is labeled, at its end
-    // point (+0.20% today), on the side away from the incoming
-    // segment so the text clears the line, clamped inside the
-    // plot. The % axis labels stay on the right.
-    // Label sits above-left of the end point: below it are the
-    // NASDAQ (-0.16%) and Russell 2000 (-0.36%) endpoints today,
-    // and the text crossed both lines there.
-    var labelY = yAt(lastPct) - 12;
-    if (labelY < top + 12) labelY = yAt(lastPct) + 26;
-    svg += '<circle data-series-end="account" cx="' + xAt(n - 1).toFixed(1) + '" cy="' + yAt(lastPct).toFixed(1) +
-      '" r="4" fill="#3f8cff" stroke="#0a1120" stroke-width="1.5"/>' +
-      '<text x="' + (xAt(n - 1) - 8) + '" y="' + labelY + '" font-size="13" ' +
-      'font-weight="800" fill="#7db8ff" text-anchor="end">' + fmtPct(lastPct) + '</text>';
-    // Hover guide (Jeff, Dec 23, 2026): transparent overlay catches
-    // pointer movement anywhere in the chart; the guide group --
-    // vertical line plus a dot on the account line and on each
-    // visible index line -- snaps to the nearest date point and
-    // the HTML tooltip beside it lists every visible line's exact
-    // % at that date (blue account line e.g. +0.39% on Dec 22,
-    // 2026; DJIA -0.04%, NASDAQ -1.08%, S&P 500 -0.42%, Russell
-    // 2000 -0.70%). Hidden until the user hovers / taps / drags.
-    svg += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="transparent"/>';
-    svg += '<g class="ror-guide" visibility="hidden" pointer-events="none">' +
-      '<line class="ror-guide-line" y1="' + top + '" y2="' + (top + plotH) + '" ' +
-      'stroke="rgba(255,255,255,.65)" stroke-width="1" stroke-dasharray="3 3"/>';
-    INDEX_SERIES.forEach(function(series){
-      if (!indexVisible[series.id]) return;
-      svg += '<circle class="ror-guide-dot" data-guide-dot="' + series.id + '" r="5" ' +
-        'fill="' + series.color + '" stroke="#0a1120" stroke-width="2"/>';
-    });
-    svg += '<circle class="ror-guide-dot" data-guide-dot="account" r="5.5" ' +
-      'fill="#3f8cff" stroke="#0a1120" stroke-width="2"/></g>';
-    svg += '</svg>';
-    document.getElementById('rorHoverHint').hidden = false;
-    document.getElementById('rorChart').innerHTML =
-      '<div class="ror-chart-wrap" tabindex="0" ' +
-      'aria-label="Rate of return chart. Hover, tap, drag, or use the arrow keys to see each line value at a date.">' +
-      svg + '<div class="ror-tip" role="tooltip"></div></div>';
-
-    // Wire hover / tap / drag / keyboard for this render. Values
-    // come straight from accountPct / indexPct above, so the
-    // tooltip always respects the selected time range and the
-    // index chips exactly as drawn; a missing index level would
-    // show an em dash, never an invented %.
-    (function wireChartHover(){
-      var wrap = document.querySelector('#rorChart .ror-chart-wrap');
-      var chartSvg = wrap.querySelector('.ror-chart');
-      var tip = wrap.querySelector('.ror-tip');
-      var guide = wrap.querySelector('.ror-guide');
-      var guideLine = wrap.querySelector('.ror-guide-line');
-      var activeIndex = -1;
-      function showPoint(i){
-        activeIndex = i;
-        var x = xAt(i);
-        guide.setAttribute('visibility', 'visible');
-        guideLine.setAttribute('x1', x);
-        guideLine.setAttribute('x2', x);
-        wrap.querySelectorAll('[data-guide-dot]').forEach(function(dot){
-          var id = dot.getAttribute('data-guide-dot');
-          var v = null;
-          if (id === 'account') {
-            v = accountPct[i];
-          } else {
-            INDEX_SERIES.forEach(function(series, si){
-              if (series.id === id) v = indexPct[si][i];
-            });
-          }
-          if (v === null) {
-            dot.setAttribute('visibility', 'hidden');
-          } else {
-            dot.setAttribute('visibility', 'visible');
-            dot.setAttribute('cx', x);
-            dot.setAttribute('cy', yAt(v));
-          }
-        });
-        // Date header: the day only, e.g. "Dec 28, 2026"
-        // (one node per day, Jeff, Dec 29, 2026).
-        var header = points[i].dateLabel;
-        // Value sign colors (Jeff, Dec 23, 2026): negative % red,
-        // otherwise (positive or zero) green -- for the account
-        // and every index alike, e.g. "Your account +0.39%" green
-        // and "DJIA -0.04%" red at Dec 22, 2026. The dot keeps the
-        // line's own color; a missing index value (em dash) gets
-        // no sign class and stays white.
-        function valClass(v){
-          return v === null ? '' : (v < 0 ? ' neg' : ' pos');
-        }
-        var rows = '<div class="ror-tip-date">' + header + '</div>' +
-          '<div class="ror-tip-row account">' +
-          '<span class="dot-swatch" style="background:#3f8cff"></span>' +
-          '<span class="ror-tip-name">Your account</span>' +
-          '<span class="ror-tip-val' + valClass(accountPct[i]) + '">' +
-          fmtPct(accountPct[i]) + '</span></div>';
-        INDEX_SERIES.forEach(function(series, si){
-          if (!indexVisible[series.id]) return;
-          var v = indexPct[si][i];
-          rows += '<div class="ror-tip-row">' +
-            '<span class="dot-swatch" style="background:' + series.color + '"></span>' +
-            '<span class="ror-tip-name">' + series.name + '</span>' +
-            '<span class="ror-tip-val' + valClass(v) + '">' +
-            (v === null ? '\u2014' : fmtPct(v)) + '</span></div>';
-        });
-        tip.innerHTML = rows;
-        tip.classList.add('show');
-        // Place the tooltip beside the guide line, clamped inside
-        // the chart so it fits at phone width.
-        var wrapW = wrap.clientWidth;
-        var tipW = tip.offsetWidth;
-        var xPx = x / W * wrapW;
-        var leftPx = xPx < wrapW / 2 ? xPx + 14 : xPx - tipW - 14;
-        leftPx = Math.max(4, Math.min(leftPx, wrapW - tipW - 4));
-        tip.style.left = leftPx + 'px';
-      }
-      function hidePoint(){
-        activeIndex = -1;
-        guide.setAttribute('visibility', 'hidden');
-        tip.classList.remove('show');
-      }
-      function showAtClientX(clientX){
-        var rect = chartSvg.getBoundingClientRect();
-        if (!rect.width) return;
-        var xSvg = (clientX - rect.left) / rect.width * W;
-        var nearest = 0, best = Infinity;
-        points.forEach(function(pt, i){
-          var d = Math.abs(xAt(i) - xSvg);
-          if (d < best) { best = d; nearest = i; }
-        });
-        showPoint(nearest);
-      }
-      // Mouse hover and touch tap / drag share Pointer Events.
-      wrap.addEventListener('pointermove', function(e){ showAtClientX(e.clientX); });
-      wrap.addEventListener('pointerdown', function(e){ showAtClientX(e.clientX); });
-      wrap.addEventListener('pointerleave', function(e){
-        if (e.pointerType === 'mouse') hidePoint();
-      });
-      wrap.addEventListener('pointercancel', hidePoint);
-      // A tap elsewhere dismisses a touch tooltip; stale handlers
-      // from earlier renders remove themselves.
-      document.addEventListener('pointerdown', function onDocDown(e){
-        if (!wrap.isConnected) {
-          document.removeEventListener('pointerdown', onDocDown);
-          return;
-        }
-        if (!wrap.contains(e.target)) hidePoint();
-      });
-      // Keyboard: keyboard focus shows the latest point, arrows
-      // move between dates, Escape / blur hides. Pointer focus
-      // (tap / click) must not override the tapped point, so only
-      // :focus-visible (keyboard) focus auto-shows.
-      wrap.addEventListener('focus', function(){
-        if (wrap.matches(':focus-visible')) showPoint(n - 1);
-      });
-      wrap.addEventListener('blur', hidePoint);
-      wrap.addEventListener('keydown', function(e){
-        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-          e.preventDefault();
-          var next = activeIndex < 0 ? n - 1 :
-            activeIndex + (e.key === 'ArrowRight' ? 1 : -1);
-          showPoint(Math.max(0, Math.min(n - 1, next)));
-        } else if (e.key === 'Escape') {
-          hidePoint();
-        }
-      });
-    })();
-
-    renderReturnChips(lastPct, indexPct.map(function(pcts){
-      var known = pcts.filter(function(v){ return v !== null; });
-      return known.length ? known[known.length - 1] : null;
-    }));
-  }
-
-  // Toggle chips, broker-style: colored dot + name + latest % in
-  // the selected range ("\u2014" when the range has no data).
-  // Account chip is always on; index chips toggle their line.
-  function renderReturnChips(accountLastPct, indexLastPcts){
-    var chips = '<span class="ror-chip" aria-label="Your account, always shown">' +
-      '<span class="dot-swatch" style="background:#3f8cff"></span>Your account ' +
-      '<span class="chip-pct">' +
-      (accountLastPct === null ? '\u2014' : fmtPct(accountLastPct)) + '</span></span>';
-    INDEX_SERIES.forEach(function(series, si){
-      var latest = indexLastPcts[si];
-      chips += '<button type="button" class="ror-chip" data-index-chip="' + series.id + '" ' +
-        'aria-pressed="' + (indexVisible[series.id] ? 'true' : 'false') + '" ' +
-        'aria-label="Toggle ' + series.name + ' line">' +
-        '<span class="dot-swatch" style="background:' + series.color + '"></span>' + series.name +
-        ' <span class="chip-pct">' + (latest === null ? '\u2014' : fmtPct(latest)) + '</span>' +
-        '</button>';
-    });
-    document.getElementById('rorChips').innerHTML = chips;
-    document.querySelectorAll('[data-index-chip]').forEach(function(chip){
-      chip.addEventListener('click', function(){
-        var id = chip.getAttribute('data-index-chip');
-        indexVisible[id] = !indexVisible[id];
-        renderReturnChart();
-      });
-    });
-  }
-
-  // Clicking a range selects it and re-renders chart + heading %.
-  document.querySelectorAll('[data-range]').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      selectedRange = btn.getAttribute('data-range');
-      renderReturnChart();
-    });
-  });
-  renderReturnChart();
-
-  // ---- Paper Swing Trades ---------------------------------------------
-  // Jim decides buy/sell, Jeff audits. Paper money only, $100,000
-  // virtual, review Friday Dec 25, 2026 at 9:00 PM ET.
-  // Buys are at market price (Jeff, Dec 23, 2026), so there are
-  // no pending orders and no Open in the Orders dropdown -- the
-  // dropdown is All / Bought / Sold only. Positions already held
-  // are holdings (Assets > Currently Holding).
-  // To log a buy, append an entry to "holdings". When a
-  // position is sold, move its entry to "closed" and add soldLabel, soldSort,
-  // sellPrice and sellWhy (keep boughtLabel, boughtSort, stop, target
-  // and why so its buy order stays in Order History). Cash / realized /
-  // unrealized and the Order History table recompute from the data.
-  // boughtSort / soldSort are ISO-like ET timestamps used only to sort
-  // Order History newest first; the labels are what the reader sees.
-  // markPrice is the latest recorded mark — Tue Dec 29, 2026
-  // ~12:30 PM ET prices (Finnhub ~12:28-12:30 PM ET):
-  // NU $13.045, OWL $9.535, BTG $4.80, SGOV $100.3899.
-  // Midday check: hold legacy NU/OWL/BTG, no trades. Check: stock
-  // positions $58,791.00 (unrealized +$195.50) + SGOV
-  // $41,360.64 (+$6.68 vs $41,353.96 cost) + residual cash
-  // $50.54 = account $100,202.18 (+0.20%).
-  var PAPER_TRADES = {
-    capital: 100000,
-    maxPositions: 5,
-    holdings: [
-      {
-        ticker: "NU",
-        boughtLabel: "Mon, Dec 21, 2026 · ~1:50 PM ET",
-        boughtSort: "2026-12-21T13:50",
-        shares: 1500, buyPrice: 12.98, markPrice: 13.045, stop: 12.20, target: 14.02,
-        why: "Reclaimed its 50-day SMA ($12.89) and was up on the day."
-      },
-      {
-        ticker: "OWL",
-        boughtLabel: "Mon, Dec 21, 2026 · ~1:50 PM ET",
-        boughtSort: "2026-12-21T13:50",
-        shares: 2100, buyPrice: 9.355, markPrice: 9.535, stop: 8.71, target: 10.21,
-        why: "Bouncing toward its 50-day SMA ($9.43), up about 2% on the day."
-      },
-      {
-        ticker: "BTG",
-        boughtLabel: "Mon, Dec 21, 2026 · ~1:50 PM ET",
-        boughtSort: "2026-12-21T13:50",
-        shares: 4000, buyPrice: 4.87, markPrice: 4.80, stop: 4.55, target: 5.29,
-        why: "Just below its 50-day SMA ($4.92), with gold-miner strength."
-      },
-      {
-        // Cash sweep (Jeff, Dec 26, 2026): idle paper cash parked
-        // in SGOV from Mon, Dec 28, 2026. Cash-equivalent holding:
-        // NOT counted toward maxPositions (5 stock positions), no
-        // stop/target, marked to market like every holding. Sell
-        // whole SGOV shares first when a stock buy needs cash;
-        // sweep idle cash above $1,000 (sale proceeds or SGOV
-        // distributions, recorded as cash income when paid) into
-        // whole SGOV shares at the next check. SGOV
-        // gains/distributions count in account P&L, stated
-        // separately from stock realized/unrealized P&L.
-        ticker: "SGOV",
-        cashEquivalent: true,
-        boughtLabel: "Mon, Dec 28, 2026 · ~9:42 AM ET",
-        boughtSort: "2026-12-28T09:42",
-        shares: 412, buyPrice: 100.3737, markPrice: 100.3899, stop: null, target: null,
-        why: "Idle-cash sweep into SGOV (iShares 0-3 Month Treasury Bond ETF) per Jeff's Dec 26, 2026 instruction. Cash-equivalent holding: not counted toward the max 5 stock positions, no stop/target; residual cash $50.54."
-      }
-    ],
-    closed: [
-      // Example shape for a finished trade (both its BUY and SELL
-      // orders then appear in Order History):
-      // { ticker:"NU", boughtLabel:"Mon, Dec 21, 2026 · ~1:50 PM ET",
-      //   boughtSort:"2026-12-21T13:50",
-      //   soldLabel:"Wed, Dec 23, 2026 · 10:15 AM ET",
-      //   soldSort:"2026-12-23T10:15", shares:1500,
-      //   buyPrice:12.98, sellPrice:13.50, stop:12.20, target:14.02,
-      //   why:"Reclaimed its 50-day SMA.", sellWhy:"Hit target." }
-    ]
-  };
-
-  function fmtUSD(v){
-    return "$" + v.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
-  }
-  function fmtSignedUSD(v){
-    if (Math.round(v * 100) === 0) return "$0.00";
-    return (v > 0 ? "+" : "-") + fmtUSD(Math.abs(v));
-  }
-  function fmtPrice(v){
-    // Keep up to 4 decimals (OWL bought at $9.355), at least 2;
-    // trim trailing zeros beyond that.
-    var s = v.toFixed(4);
-    while (s.length > 0 && s.charAt(s.length - 1) === "0" &&
-           s.length - s.indexOf(".") - 1 > 2) s = s.slice(0, -1);
-    return "$" + s;
-  }
-  function pnlClass(v){
-    if (Math.round(v * 100) === 0) return "zero";
-    return v > 0 ? "pos" : "neg";
-  }
-  // Unrealized P&L % vs Base Cost (Jeff, Dec 23, 2026): the
-  // percentage shown under each Assets P&L dollar figure, e.g.
-  // NU +$97.50 on a $19,470.00 base = (+0.50%); OWL +$378.00 /
-  // $19,645.50 = (+1.92%); BTG -$280.00 / $19,480.00 = (-1.44%);
-  // SGOV +$6.68 (+0.02%); stock positions total +$195.50 /
-  // $58,595.50 stock invested = (+0.33%).
-  // Signed like the dollars; rounding is checked first so a tiny
-  // loss never displays as (-0.00%). No base cost, no percentage.
-  function fmtPnlPct(pnl, baseCost){
-    if (!baseCost) return "";
-    var rawPct = pnl / baseCost * 100;
-    var rounded = Math.sign(rawPct) *
-      Math.round((Math.abs(rawPct) + 1e-9) * 100) / 100;
-    var sign = rounded > 0 ? "+" : (rounded < 0 ? "-" : "");
-    return '<span class="pnl-pct">(' + sign +
-      Math.abs(rounded).toFixed(2) + '%)</span>';
-  }
-
-  // Order-reason hoverover marker (Jeff, Dec 23, 2026): the reason
-  // sentence for an order — e.g. NU: "Reclaimed its 50-day SMA
-  // ($12.89) and was up on the day." — is NOT printed in the tables.
-  // Each row shows only this small ⓘ button; hovering, focusing, or
-  // tapping it shows the exact reason text in the shared tooltip
-  // (wired up after renderPaperTrades below). Used in Order History
-  // (All / Bought), the Sold table, Transaction History, and
-  // the Performance open-positions list, for current and future
-  // orders alike.
-  function escapeAttr(s){
-    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  }
-  function reasonBtn(ticker, side, why){
-    if (!why) return "";
-    var label = "Why " + ticker + " was " + (side === "SELL" ? "sold" : "bought") + ": " + why;
-    return '<button type="button" class="reason-btn" data-reason="' + escapeAttr(why) +
-      '" aria-label="' + escapeAttr(label) + '" aria-expanded="false" ' +
-      'aria-describedby="reasonTip">&#9432;</button>';
-  }
-
-  // Order History filter state: "all" (default), "bought", or
-  // "sold" (no "open" -- market-price buys, no pending orders),
-  // set by the Show dropdown next to the Order History
-  // heading. See renderOrders() for what each value keeps.
-  // allOrders is every order, newest first, rebuilt by
-  // renderPaperTrades(); renderOrders() draws the count line and the
-  // table rows for the current filter.
-  var orderFilter = "all";
-  var allOrders = [];
-
-  function renderPaperTrades(){
-    // Stock P&L and SGOV cash-sweep P&L are tracked separately
-    // (Dec 28, 2026): "invested"/"unrealized" are stock-only;
-    // the SGOV cash-equivalent holding has its own base cost and
-    // unrealized P&L, and residual cash is what is left after
-    // both. Check Dec 29 midday: stock invested $58,595.50,
-    // stock unrealized +$195.50; SGOV 412 x $100.3899 =
-    // $41,360.64 (unrealized +$6.68 vs $41,353.96 cost);
-    // residual cash $100,000 - $58,595.50 - $41,353.96 = $50.54;
-    // account $100,202.18. Equivalently stock positions
-    // $58,791.00 + SGOV $41,360.64 + residual cash $50.54 =
-    // $100,202.18.
-    // Money foots at the cent level as displayed: each holding's
-    // base cost and market value are rounded to cents first, and
-    // P&L / totals are sums of those rounded figures, so the rows
-    // always add up to the footer. (Dec 29 midday SGOV: market
-    // $41,360.64 - cost $41,353.96 = +$6.68, and stock $58,791.00
-    // + SGOV $41,360.64 + cash $50.54 = account $100,202.18.)
-    function cents(v){ return Math.round(v * 100) / 100; }
-    var invested = 0, unrealized = 0, realized = 0;
-    var sweepInvested = 0, sweepUnrealized = 0;
-    PAPER_TRADES.holdings.forEach(function(p){
-      var mark = (typeof p.markPrice === "number") ? p.markPrice : p.buyPrice;
-      var baseCost = cents(p.shares * p.buyPrice);
-      var pnl = cents(p.shares * mark) - baseCost;
-      if (p.cashEquivalent) {
-        sweepInvested += baseCost;
-        sweepUnrealized += pnl;
-      } else {
-        invested += baseCost;
-        unrealized += pnl;
-      }
-    });
-    PAPER_TRADES.closed.forEach(function(t){
-      realized += cents(t.shares * t.sellPrice) - cents(t.shares * t.buyPrice);
-    });
-    var cash = PAPER_TRADES.capital - invested - sweepInvested + realized;
-    var accountValue = PAPER_TRADES.capital + realized + unrealized + sweepUnrealized;
-    // "%" in Assets (Jeff, Dec 23, 2026) is percent of the TOTAL
-    // account ($100,202.18 at Dec 29, 2026 midday),
-    // not P&L % and not % of starting capital.
-    function pctOfAccount(v){
-      return accountValue ? (v / accountValue * 100).toFixed(2) + "%" : "—";
-    }
-    // Account Total on top of Assets (Jeff, Dec 23, 2026):
-    // "Account Total $100,202.18 (+0.20%)" above the Currently
-    // Holding table. This % is different from the table's "%"
-    // column: it is the total return vs the $100,000 starting
-    // capital -- accountValue / capital - 1 (Dec 29 midday:
-    // 100,202.18 / 100,000 - 1 = +0.2022%, shown +0.20%).
-    // Signed and colored by sign: positive (or zero) green,
-    // negative red, so a future losing mark flips to e.g.
-    // (-1.23%) in red with no other change. Rounding is checked
-    // first so a tiny negative never displays as (-0.00%).
-    var accountReturnPct = PAPER_TRADES.capital ?
-      (accountValue / PAPER_TRADES.capital - 1) * 100 : 0;
-    // Epsilon for half-up rounding, as in fmtPct (it mattered
-    // for the Dec 28 morning +0.565%, shown (+0.57%)).
-    var accountReturnRounded = Math.sign(accountReturnPct) *
-      Math.round((Math.abs(accountReturnPct) + 1e-9) * 100) / 100;
-    var accountTotalTopValue = document.getElementById('accountTotalTopValue');
-    var accountTotalTopPct = document.getElementById('accountTotalTopPct');
-    if (accountTotalTopValue) accountTotalTopValue.textContent = fmtUSD(accountValue);
-    if (accountTotalTopPct) {
-      accountTotalTopPct.textContent = '(' +
-        (accountReturnRounded < 0 ? '-' : '+') +
-        Math.abs(accountReturnRounded).toFixed(2) + '%)';
-      accountTotalTopPct.className = 'pct ' +
-        (accountReturnRounded < 0 ? 'neg' : 'pos');
-    }
-    // The account stats grid and Open positions table were dumped
-    // from Performance (Jeff, Dec 23, 2026) — Performance is
-    // Profit/Loss (top) + Rate of return only. The same numbers live in
-    // Assets (Currently Holding + cash + account total below) and
-    // in the Profit/Loss note, so nothing is lost.
-    // Assets view ("Currently Holding"): the same open positions,
-    // with "Base Cost" = shares x buy price in total dollars
-    // (Jeff, Dec 23, 2026 — replacing the per-share Buy price
-    // column; the buy price itself still shows in Orders /
-    // Bought Price), each position's market value (shares x
-    // Dec 29 midday mark, incl. the SGOV cash-equivalent row),
-    // and "%" = market value as a percent of the total account,
-    // next to Unrealized P&L, then the stock positions total,
-    // residual cash, and the account total. Nothing else is in
-    // that view.
-    // Check Base Cost: NU 1,500 x $12.98 = $19,470.00;
-    // OWL 2,100 x $9.355 = $19,645.50; BTG 4,000 x $4.87 =
-    // $19,480.00 (sum $58,595.50 invested).
-    // Headers "Base / Cost" and "Market / Value" are two lines
-    // (Jeff, Dec 23, 2026) so those columns are narrower (14%
-    // each in the CSS) and leave room for a new column; the
-    // values themselves are unchanged.
-    // Check market value: NU 1,500 x $13.045 = $19,567.50 (19.53%
-    // of account); OWL 2,100 x $9.535 = $20,023.50 (19.98%);
-    // BTG 4,000 x $4.80 = $19,200.00 (19.16%); stock positions
-    // total $58,791.00 (58.67%) + SGOV 412 x $100.3899 =
-    // $41,360.64 (41.28%) + residual cash $50.54 (0.05%) =
-    // account $100,202.18 (100.00%).
-    // Unrealized P&L also shows its % vs Base Cost on a second
-    // line (Jeff, Dec 23, 2026, fmtPnlPct above): NU +$97.50
-    // (+0.50%), OWL +$378.00 (+1.92%), BTG -$280.00 (-1.44%),
-    // SGOV +$6.68 (+0.02%), stock positions total +$195.50
-    // (+0.33% on $58,595.50 stock invested).
-    // The "%" column stays % of total account, separate.
-    var positionsValue = 0;
-    var holdingsHtml = '<table class="pt-table holdings-table"><caption>Currently holding, marked Tue Dec 29, 2026 ~12:30 PM ET</caption>' +
-      '<thead><tr><th scope="col">Ticker</th><th scope="col">Shares</th>' +
-      '<th scope="col">Base<br>Cost</th><th scope="col">Current Price</th>' +
-      '<th scope="col">Market<br>Value</th><th scope="col">Unrealized P&amp;L</th>' +
-      '<th scope="col" title="Percent of total account">%</th></tr></thead><tbody>';
-    if (!PAPER_TRADES.holdings.length) {
-      holdingsHtml += '<tr><td class="empty-note" colspan="7">No holdings right now — the account is all cash.</td></tr>';
-    }
-    PAPER_TRADES.holdings.forEach(function(p){
-      var mark = (typeof p.markPrice === "number") ? p.markPrice : p.buyPrice;
-      var marketValue = cents(p.shares * mark);
-      var baseCost = cents(p.shares * p.buyPrice);
-      var pnl = marketValue - baseCost;
-      // Footer "Stock positions total" is stock-only; the SGOV
-      // cash-equivalent row above it carries its own market value,
-      // so stock total + SGOV + residual cash = account total.
-      if (!p.cashEquivalent) positionsValue += marketValue;
-      // Stop/Target lives in the ticker hoverover, not a column
-      // (Jeff, Dec 23, 2026): hover / tap / focus the ticker to
-      // see "Stop $12.20 / Target $14.02" (stop red, target
-      // green) in the shared tooltip wired up below.
-      // SGOV has no stop/target: its ticker hoverover says what
-      // it is instead (cash equivalent, outside the max 5).
-      var stopTargetTip = p.cashEquivalent
-        ? 'Cash equivalent (idle-cash sweep) — not counted toward max 5 stock positions; no stop/target.'
-        : 'Stop <span class="stop">' + fmtPrice(p.stop) +
-          '</span> / Target <span class="target">' + fmtPrice(p.target) + '</span>';
-      var stopTargetLabel = p.cashEquivalent
-        ? p.ticker + ': cash equivalent, not counted toward max 5 stock positions, no stop or target'
-        : p.ticker + ': Stop ' + fmtPrice(p.stop) +
-          ', Target ' + fmtPrice(p.target);
-      holdingsHtml += '<tr>' +
-        '<td class="ticker"><button type="button" class="ticker-btn" data-tip-html="' +
-          escapeAttr(stopTargetTip) + '" aria-label="' + escapeAttr(stopTargetLabel) +
-          '" aria-expanded="false" aria-describedby="reasonTip">' + p.ticker + '</button>' +
-          (p.cashEquivalent ? '<span class="ticker-note">Cash equivalent</span>' : '') + '</td>' +
-        '<td class="shares" data-label="Shares">' + p.shares.toLocaleString('en-US') + '</td>' +
-        '<td class="base-cost" data-label="Base Cost">' + fmtUSD(baseCost) + '</td>' +
-        '<td class="close" data-label="Current Price">' + fmtPrice(mark) + '</td>' +
-        '<td class="market" data-label="Market value">' + fmtUSD(marketValue) + '</td>' +
-        '<td class="pnl ' + pnlClass(pnl) + '" data-label="Unrealized P&amp;L">' + fmtSignedUSD(pnl) + fmtPnlPct(pnl, baseCost) + '</td>' +
-        '<td class="pct-of-account" data-label="% of account" title="Percent of total account">' + pctOfAccount(marketValue) + '</td>' +
-        '</tr>';
-    });
-    // Footer (Jeff, Dec 23, 2026; stock/SGOV split Dec 28, 2026):
-    // Stock positions total, then Residual cash, inside the same
-    // table so each % of total account aligns in the % column;
-    // Account total follows. The SGOV row in the body sits
-    // between the stock rows and this footer.
-    // Check: stock positions $58,791.00 (58.67%) + SGOV
-    // $41,360.64 (41.28%) + residual cash $50.54 (0.05%) =
-    // account $100,202.18 (100.00%). Residual cash and the
-    // account total have no separate unrealized P&L (em dash) --
-    // the stock-total row carries stock unrealized, and the SGOV
-    // row carries its own (+$6.68).
-    holdingsHtml += '</tbody><tfoot><tr class="positions-total">' +
-      '<td class="total-label no-label" colspan="4">Stock positions total</td>' +
-      '<td class="market" data-label="Market value">' + fmtUSD(positionsValue) + '</td>' +
-      '<td class="pnl ' + pnlClass(unrealized) + '" data-label="Unrealized P&amp;L">' + fmtSignedUSD(unrealized) + fmtPnlPct(unrealized, invested) + '</td>' +
-      '<td class="pct-of-account" data-label="% of account" title="Percent of total account">' + pctOfAccount(positionsValue) + '</td>' +
-      '</tr><tr class="cash-row">' +
-      '<td class="total-label no-label" colspan="4">Residual cash</td>' +
-      '<td class="market" data-label="Market value">' + fmtUSD(cash) + '</td>' +
-      '<td class="pnl zero" data-label="Unrealized P&amp;L">&mdash;</td>' +
-      '<td class="pct-of-account" data-label="% of account" title="Percent of total account">' + pctOfAccount(cash) + '</td>' +
-      '</tr><tr class="account-total">' +
-      '<td class="total-label no-label" colspan="4">Account total</td>' +
-      '<td class="market" data-label="Market value">' + fmtUSD(accountValue) + '</td>' +
-      '<td class="pnl zero" data-label="Unrealized P&amp;L">&mdash;</td>' +
-      '<td class="pct-of-account" data-label="% of account" title="Percent of total account">' + pctOfAccount(accountValue) + '</td>' +
-      '</tr></tfoot></table>';
-    document.getElementById('holdingsTable').innerHTML = holdingsHtml;
-
-    // Order History: one row per executed order, newest first --
-    // a BUY (status "Bought") for every holding and every finished
-    // trade, plus a SELL (status "Sold") for every finished trade.
-    // Orders placed at the same time keep their listed order.
-    // Buys are at market price; there is no Open/pending state.
-    var orders = [];
-    PAPER_TRADES.holdings.forEach(function(p){
-      orders.push({
-        sort: p.boughtSort || "", seq: orders.length, side: "BUY",
-        when: p.boughtLabel, ticker: p.ticker, shares: p.shares,
-        price: p.buyPrice, stop: p.stop, target: p.target,
-        status: "Bought", statusClass: "bought", executed: true, why: p.why
-      });
-    });
-    PAPER_TRADES.closed.forEach(function(t){
-      orders.push({
-        sort: t.boughtSort || "", seq: orders.length, side: "BUY",
-        when: t.boughtLabel, ticker: t.ticker, shares: t.shares,
-        price: t.buyPrice, stop: t.stop, target: t.target,
-        status: "Bought", statusClass: "bought", executed: true, why: t.why
-      });
-      orders.push({
-        sort: t.soldSort || "", seq: orders.length, side: "SELL",
-        when: t.soldLabel, ticker: t.ticker, shares: t.shares,
-        price: t.sellPrice, stop: null, target: null,
-        status: "Sold", statusClass: "sold", executed: true, why: t.sellWhy,
-        pnl: t.shares * (t.sellPrice - t.buyPrice)
-      });
-    });
-    orders.sort(function(a, b){
-      if (a.sort !== b.sort) return a.sort < b.sort ? 1 : -1;
-      return a.seq - b.seq;
-    });
-    // The Orders tab always shows the total order count, whatever
-    // the Show dropdown is set to.
-    var ordersTab = document.getElementById('ordersTab');
-    if (ordersTab) ordersTab.textContent = 'Orders(' + orders.length + ')';
-    allOrders = orders;
-    renderOrders();
-    renderTransactions();
-  }
-
-  // Draw the Order History count line and table for the current
-  // filter (Jeff, Dec 23, 2026):
-  //   "bought" buy orders only -- the 3 Dec 21 stock buys
-  //            NU/OWL/BTG plus the Dec 28 SGOV sweep buy
-  //            (count line: "4 bought orders");
-  //   "sold"   sell orders only (none yet), so the BUY row of a
-  //            finished trade does not appear here;
-  //   "all"    every order, buys and sells.
-  // No "open": buys are at market price, no pending orders.
-  function renderOrders(){
-    var orders = allOrders.filter(function(o){
-      if (orderFilter === "bought") return o.side === "BUY";
-      if (orderFilter === "sold") return o.side === "SELL";
-      return true;
-    });
-    var buyCount = orders.filter(function(o){ return o.side === "BUY"; }).length;
-    var sellCount = orders.length - buyCount;
-    var countLabel = orderFilter === "sold"
-      ? orders.length + ' sold stock' + (orders.length === 1 ? "" : "s")
-      : orders.length + ' ' +
-        (orderFilter === "all" ? "" : orderFilter + " ") +
-        'order' + (orders.length === 1 ? "" : "s");
-    document.getElementById('orderHistoryMeta').innerHTML =
-      '<strong>' + countLabel + '</strong>' +
-      (orderFilter === "sold"
-        ? (orders.length
-            ? ' · newest first.'
-            : ' — <strong>no sells yet</strong>.')
-        : (orderFilter === "all" ? "" : ' of ' + allOrders.length + ' total') + ' · ' +
-            buyCount + ' buy' + (buyCount === 1 ? "" : "s") + ', ' +
-            sellCount + ' sell' + (sellCount === 1 ? "" : "s") +
-            (orderFilter === "all" && sellCount === 0
-              ? ' — <strong>no sells yet</strong>' : '') +
-            ' · newest first.');
-
-    // Sold view (Jeff, Dec 23, 2026: "When I click Sold, you should
-    // display sold stocks"): its own sold-stocks table — ticker,
-    // shares, sell price, amount, date/time, and realized P&L for
-    // each sell. There are no sells yet, so the table shows those
-    // headers with a clear "No sold stocks yet" row instead of a
-    // blank or unrelated view. Once a position is sold, its SELL
-    // order (with pnl) appears here automatically.
-    if (orderFilter === "sold") {
-      var soldHtml = '<table class="pt-table sold-table"><caption>Sold stocks, newest first</caption>' +
-        '<thead><tr><th scope="col">Ticker</th><th scope="col">Shares</th>' +
-        '<th scope="col">Sell Price</th><th scope="col">Amount</th>' +
-        '<th scope="col" class="when">Date &amp; time (ET)</th>' +
-        '<th scope="col">P&amp;L</th></tr></thead><tbody>';
-      if (!orders.length) {
-        soldHtml += '<tr><td class="empty-note" colspan="6"><strong>No sold stocks yet</strong> — no sells yet, every bought position is still held. Sold stocks will appear here with their sell price, amount, date/time, and P&amp;L.</td></tr>';
-      }
-      orders.forEach(function(o){
-        soldHtml += '<tr>' +
-          '<td class="ticker">' + o.ticker + reasonBtn(o.ticker, o.side, o.why) + '</td>' +
-          '<td class="shares" data-label="Shares">' + o.shares.toLocaleString('en-US') + '</td>' +
-          '<td class="price" data-label="Sell Price">' + fmtPrice(o.price) + '</td>' +
-          '<td class="amount" data-label="Amount">' + fmtUSD(o.shares * o.price) + '</td>' +
-          '<td class="when" data-label="Date &amp; time (ET)">' + o.when + '</td>' +
-          '<td class="sold-pnl ' + (typeof o.pnl === "number" ? pnlClass(o.pnl) : "zero") +
-            '" data-label="P&amp;L">' +
-            (typeof o.pnl === "number" ? fmtSignedUSD(o.pnl) : '\u2014') + '</td>' +
-          '</tr>';
-      });
-      document.getElementById('orderHistory').innerHTML = soldHtml + '</tbody></table>';
-      return;
-    }
-
-    // Bought view (Jeff, Dec 23, 2026: dropdown is
-    // All / Bought / Sold): its own bought-stocks table with a
-    // clearly labeled Bought Price column — the price each buy
-    // was bought at (NU $12.98, OWL $9.355, BTG $4.87,
-    // SGOV $100.3737) — plus
-    // ticker, shares, amount, date/time, and status "Bought"
-    // (holdings are in Assets). The
-    // reason sentence stays behind the ⓘ hoverover marker.
-    if (orderFilter === "bought") {
-      var boughtHtml = '<table class="pt-table bought-table"><caption>Bought stocks — every buy with its bought price, newest first</caption>' +
-        '<thead><tr><th scope="col">Ticker</th><th scope="col">Shares</th>' +
-        '<th scope="col">Bought Price</th><th scope="col">Amount</th>' +
-        '<th scope="col" class="when">Date &amp; time (ET)</th>' +
-        '<th scope="col">Status</th></tr></thead><tbody>';
-      if (!orders.length) {
-        boughtHtml += '<tr><td class="empty-note" colspan="6">No bought stocks yet.</td></tr>';
-      }
-      orders.forEach(function(o){
-        boughtHtml += '<tr>' +
-          '<td class="ticker">' + o.ticker +
-            '<br><span class="side-badge ' + o.side.toLowerCase() + '">' + o.side + '</span></td>' +
-          '<td class="shares" data-label="Shares">' + o.shares.toLocaleString('en-US') + '</td>' +
-          '<td class="bought-price" data-label="Bought Price">' + fmtPrice(o.price) + '</td>' +
-          '<td class="amount" data-label="Amount">' + fmtUSD(o.shares * o.price) + '</td>' +
-          '<td class="when" data-label="Date &amp; time (ET)">' + o.when + '</td>' +
-          '<td class="reason" data-label="Status"><span class="status bought">Bought</span>' +
-            (typeof o.pnl === "number"
-              ? ' · P&amp;L <span class="pnl ' + pnlClass(o.pnl) + '">' + fmtSignedUSD(o.pnl) + '</span>'
-              : '') +
-            ' ' + reasonBtn(o.ticker, o.side, o.why) + '</td>' +
-          '</tr>';
-      });
-      document.getElementById('orderHistory').innerHTML = boughtHtml + '</tbody></table>';
-      return;
-    }
-
-    var orderHtml = '<table class="pt-table order-table"><caption>Paper swing order history, newest first</caption>' +
-      '<thead><tr><th scope="col" class="when">Date &amp; time (ET)</th>' +
-      '<th scope="col">Buy/Sell</th><th scope="col">Ticker</th>' +
-      '<th scope="col">Shares</th><th scope="col">Price</th>' +
-      '<th scope="col">Amount</th><th scope="col">Stop / Target</th>' +
-      '<th scope="col">Reason / Status</th></tr></thead><tbody>';
-    if (!orders.length) {
-      // Plain empty state for the chosen filter, never a blank table.
-      var emptyNote =
-        'No orders yet — each buy and sell will be logged here with its date, time, price, and reason.';
-      orderHtml += '<tr><td class="empty-note" colspan="8">' + emptyNote + '</td></tr>';
-    }
-    orders.forEach(function(o){
-      var stopTarget = (typeof o.stop === "number" && typeof o.target === "number")
-        ? '<span class="stop">' + fmtPrice(o.stop) + '</span> / <span class="target">' + fmtPrice(o.target) + '</span>'
-        : '\u2014';
-      // Status is "Bought" for buys and "Sold" for sells
-      // (market price; no Open/pending state in the dropdown).
-      var reason =
-        '<span class="status ' + o.statusClass + '">' + o.status + '</span>' +
-        (typeof o.pnl === "number"
-          ? ' · P&amp;L <span class="pnl ' + pnlClass(o.pnl) + '">' + fmtSignedUSD(o.pnl) + '</span>'
-          : '') +
-        // Reason sentence is hoverover-only behind the ⓘ marker,
-        // not visible text in the row (Jeff, Dec 23, 2026).
-        ' ' + reasonBtn(o.ticker, o.side, o.why);
-      orderHtml += '<tr>' +
-        '<td class="when" data-label="Date &amp; time (ET)">' + o.when + '</td>' +
-        '<td class="side" data-label="Buy/Sell"><span class="side-badge ' + o.side.toLowerCase() + '">' + o.side + '</span></td>' +
-        '<td class="ticker">' + o.ticker + '</td>' +
-        '<td class="shares" data-label="Shares">' + o.shares.toLocaleString('en-US') + '</td>' +
-        '<td class="price" data-label="Price">' + fmtPrice(o.price) + '</td>' +
-        '<td class="amount" data-label="Amount">' + fmtUSD(o.shares * o.price) + '</td>' +
-        '<td class="stop-target" data-label="Stop / Target">' + stopTarget + '</td>' +
-        '<td class="reason" data-label="Reason / Status">' + reason + '</td>' +
-        '</tr>';
-    });
-    document.getElementById('orderHistory').innerHTML = orderHtml + '</tbody></table>';
-  }
-
-  // History view: one single transactions list, chronological
-  // oldest first (reverted Dec 23, 2026 -- Jeff: "No, that's
-  // not what I mean, revert it back" -- after the BOUGHT / SOLD
-  // two-section layout). Every executed buy and sell in one
-  // table: date & time, ticker, shares, price, amount,
-  // status ("Bought" / "Sold"; no Buy/Sell column -- redundant
-  // with Status, Jeff Dec 23, 2026), and P&L (em dash for
-  // buys; realized P&L for sells). The reason sentence stays
-  // behind the \u24d8 hoverover marker, as in Orders.
-  function renderTransactions(){
-    var txs = allOrders.filter(function(o){ return o.executed === true; })
-      .sort(function(a, b){
-      if (a.sort !== b.sort) return a.sort < b.sort ? -1 : 1;
-      return a.seq - b.seq;
-    });
-    var buys = txs.filter(function(o){ return o.side === "BUY"; });
-    var sells = txs.filter(function(o){ return o.side === "SELL"; });
-    document.getElementById('transactionMeta').innerHTML =
-      '<strong>' + txs.length + ' transaction' + (txs.length === 1 ? "" : "s") +
-      '</strong> \u00b7 ' + buys.length + ' buy' + (buys.length === 1 ? "" : "s") +
-      ', ' + sells.length + ' sell' + (sells.length === 1 ? "" : "s") +
-      (sells.length === 0 ? ' \u2014 <strong>no sells yet</strong>, every bought position is still held' : '') +
-      ' \u00b7 chronological, oldest first.';
-
-    var txHtml = '<table class="pt-table order-table tx-table"><caption>All transaction history, chronological</caption>' +
-      '<thead><tr><th scope="col" class="when">Date &amp; time (ET)</th>' +
-      '<th scope="col">Ticker</th>' +
-      '<th scope="col">Shares</th><th scope="col">Price</th>' +
-      '<th scope="col">Amount</th><th scope="col">Status</th>' +
-      '<th scope="col">P&amp;L</th></tr></thead><tbody>';
-    if (!txs.length) {
-      txHtml += '<tr><td class="empty-note" colspan="7">No transactions yet \u2014 each buy and sell will be logged here with its date, time, price, and status.</td></tr>';
-    }
-    txs.forEach(function(o){
-      txHtml += '<tr>' +
-        '<td class="when" data-label="Date &amp; time (ET)">' + o.when + '</td>' +
-        '<td class="ticker">' + o.ticker + '</td>' +
-        '<td class="shares" data-label="Shares">' + o.shares.toLocaleString('en-US') + '</td>' +
-        '<td class="price" data-label="Price">' + fmtPrice(o.price) + '</td>' +
-        '<td class="amount" data-label="Amount">' + fmtUSD(o.shares * o.price) + '</td>' +
-        '<td class="status-cell" data-label="Status"><span class="status ' + o.statusClass + '">' + o.status + '</span> ' +
-          reasonBtn(o.ticker, o.side, o.why) + '</td>' +
-        '<td class="tx-pnl ' + (typeof o.pnl === "number" ? pnlClass(o.pnl) : "zero") +
-          '" data-label="P&amp;L">' +
-          (typeof o.pnl === "number" ? fmtSignedUSD(o.pnl) : '\u2014') + '</td>' +
-        '</tr>';
-    });
-    document.getElementById('transactionHistory').innerHTML = txHtml + '</tbody></table>';
-  }
-  renderPaperTrades();
-
-  // Hoverover wiring: one shared tooltip (#reasonTip) for every
-  // ⓘ reason marker, in every table, and for the Assets ticker
-  // buttons (Stop/Target hoverover). Event delegation on the
-  // document, so markers re-drawn by the Orders filter keep working.
-  // Hover and keyboard focus show it; tap/click pins it open (tap
-  // again, tap elsewhere, or Escape closes it). The tooltip is
-  // position:fixed and clamped inside the viewport, so the exact
-  // reason text always fits at phone width.
+  /* ---- Shared tooltip for reason markers and Assets tickers:
+     hover/focus shows, tap pins, tap elsewhere/Escape closes.
+     Positioned fixed and clamped inside the viewport. ---- */
   (function(){
-    var tip = document.getElementById('reasonTip');
-    var activeBtn = null;   // marker the tooltip is showing for
-    var pinnedBtn = null;   // marker pinned open by tap/click
+    var tip = el('reasonTip');
+    var activeBtn = null;
+    var pinnedBtn = null;
     function positionTip(){
       if (!activeBtn || tip.hidden) return;
-      // Ticker Stop/Target tips shrink to fit their one short line;
-      // reason sentences get the wider fixed width.
       if (activeBtn.classList.contains('ticker-btn')) {
         tip.style.width = 'max-content';
         tip.style.maxWidth = (window.innerWidth - 24) + 'px';
@@ -2541,8 +2343,6 @@
         if (pinnedBtn === btn) hideTip();
         else { pinnedBtn = btn; showTip(btn); }
       } else if (pinnedBtn || activeBtn) {
-        // Tapping anywhere else (including switching views or
-        // changing the Orders filter) closes the tooltip.
         hideTip();
       }
     });
@@ -2553,15 +2353,29 @@
     window.addEventListener('scroll', positionTip, true);
   })();
 
-  // Show dropdown (All / Bought / Sold): re-draw the count line and
-  // table rows for the chosen status. All is the default on page
-  // load, and leaving the Orders view resets back to All (see
-  // setView), so the full dashboard always lists every order.
-  document.getElementById('orderFilter').addEventListener('change', function(){
+  /* ---- Controls + initial render ---- */
+  document.querySelectorAll('[data-range]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      selectedRange = btn.getAttribute('data-range');
+      renderReturnChart();
+    });
+  });
+  el('orderFilter').addEventListener('change', function(){
     orderFilter = this.value;
     renderOrders();
   });
 
+  renderAccountSummary();
+  renderHoldings();
+  renderOrders();
+  renderTransactions();
+  renderWatchlist();
+  renderStrategy();
+  renderCalcText();
+  renderReturnChart();
+  setView('assets');
+})();
+/* ============================== END ui.js ============================== */
 </script>
 </body>
 </html>
