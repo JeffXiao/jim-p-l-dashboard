@@ -2,11 +2,19 @@
 
 Paper swing trading dashboard for Jeff and Jim.
 
+## Files (UI / Logic / Data separated)
+- `index.html` — page structure only; loads the files below
+- `style.css` — all styling
+- `data.js` — DATA ONLY: transaction log, holdings, watchlist, performance points, index series, strategy notes (`PL_DATA`). Edit this file to update the dashboard.
+- `logic.js` — LOGIC ONLY: pure calculations over `PL_DATA` (`PL_LOGIC`), no DOM
+- `ui.js` — UI ONLY: rendering and event wiring, no account data
+
 ## Run locally
-Open `index.html` in a browser.
+Serve the folder (script files need http, not file:// in some browsers):
+`python3 -m http.server` then open http://localhost:8000/
 
 ## Debug
-Single self-contained HTML file; no build step. Check browser console for errors.
+No build step. Check browser console for errors.
 
 Tabs: Assets, Performance (Rate of return), Orders, Watchlist, History, Strategy.
 
