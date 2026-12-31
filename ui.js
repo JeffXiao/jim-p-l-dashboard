@@ -1,4 +1,4 @@
-/* ui.js — UI ONLY. DOM rendering and event wiring only. Reads PL_DATA, computes
+/* ui.js — DOM rendering and event wiring only. Reads PL_DATA, computes
    through PL_LOGIC, draws. No account data and no math of its own
    beyond chart geometry.
    ===================================================================== */

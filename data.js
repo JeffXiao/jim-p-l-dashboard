@@ -1,4 +1,4 @@
-/* data.js — DATA ONLY. The transaction log and all account data.
+/* data.js — The transaction log and all account data.
 
    HOW TO UPDATE (edit this section only):
    - Log a BUY: append an entry to transactionLog.holdings:
@@ -26,9 +26,9 @@
    ===================================================================== */
 var PL_DATA = {
   account: {
-    markPill: "Dec 29, 2026 · after close",
-    markLabel: "Tue, Dec 29, 2026 after close",
-    markDetail: "4:00 PM ET regular-session closes, Finnhub",
+    markPill: "Dec 30, 2026 · close",
+    markLabel: "Wed, Dec 30, 2026 close",
+    markDetail: "4:00 PM ET close",
     statusNote: "hold legacy NU/OWL/BTG, no trades"
   },
 
@@ -43,21 +43,21 @@ var PL_DATA = {
         ticker: "NU",
         boughtLabel: "Mon, Dec 21, 2026 · ~1:50 PM ET",
         boughtSort: "2026-12-21T13:50",
-        shares: 1500, buyPrice: 12.98, markPrice: 13.02, stop: 12.20, target: 14.02,
+        shares: 1500, buyPrice: 12.98, markPrice: 12.81, stop: 12.20, target: 14.02,
         why: "Reclaimed its 50-day SMA ($12.89) and was up on the day."
       },
       {
         ticker: "OWL",
         boughtLabel: "Mon, Dec 21, 2026 · ~1:50 PM ET",
         boughtSort: "2026-12-21T13:50",
-        shares: 2100, buyPrice: 9.355, markPrice: 9.54, stop: 8.71, target: 10.21,
+        shares: 2100, buyPrice: 9.355, markPrice: 9.27, stop: 8.71, target: 10.21,
         why: "Bouncing toward its 50-day SMA ($9.43), up about 2% on the day."
       },
       {
         ticker: "BTG",
         boughtLabel: "Mon, Dec 21, 2026 · ~1:50 PM ET",
         boughtSort: "2026-12-21T13:50",
-        shares: 4000, buyPrice: 4.87, markPrice: 4.77, stop: 4.55, target: 5.29,
+        shares: 4000, buyPrice: 4.87, markPrice: 4.68, stop: 4.55, target: 5.29,
         why: "Just below its 50-day SMA ($4.92), with gold-miner strength."
       },
       {
@@ -75,7 +75,7 @@ var PL_DATA = {
         cashEquivalent: true,
         boughtLabel: "Mon, Dec 28, 2026 · ~9:42 AM ET",
         boughtSort: "2026-12-28T09:42",
-        shares: 412, buyPrice: 100.3737, markPrice: 100.39, stop: null, target: null,
+        shares: 412, buyPrice: 100.3737, markPrice: 100.40, stop: null, target: null,
         why: "Idle-cash sweep into SGOV (iShares 0-3 Month Treasury Bond ETF) per Jeff's Dec 26, 2026 instruction. Cash-equivalent holding: not counted toward the max 5 stock positions, no stop/target; residual cash $50.54."
       }
     ],
@@ -96,21 +96,21 @@ var PL_DATA = {
      day: ATR% 4-5% (ATR(14)/Close), Average Volume > 500,000,
      SMA50 above price by 0-10%; sorted by Average Volume, Top 5. */
   watchlist: {
-    datePill: "Dec 30, 2026",
-    dateLabel: "Wednesday, December 30, 2026",
-    closeLabel: "December 29, 2026 close",
+    datePill: "Dec 31, 2026",
+    dateLabel: "Thursday, December 31, 2026",
+    closeLabel: "December 30, 2026 close",
     source: "StockAnalysis.com",
-    passed: 112,
-    metaHtml: 'Screened <strong>Wednesday, Dec 30, 2026</strong>, approx. 7:59–8:03 AM EST, on StockAnalysis.com &middot; Data date: Tue Dec 29, 2026 close.<br>' +
-      '<strong>112</strong> stocks passed all three criteria (5,553 stocks total; 923 passed volume + 50-day MA filters) · Top 5 by Average Volume<br>' +
-      'Criteria: Average Volume over 500,000; Price Change 50-Day MA between -9.0909% and 0% (50-day MA above price by 0–10%); ATR/Price between 4% and 5%; sorted by Average Volume descending, Top 5.',
+    passed: 115,
+    metaHtml: 'Screened <strong>Thursday, Dec 31, 2026</strong>, about 8:00 AM ET, on StockAnalysis.com screener &middot; Data date: Wed Dec 30, 2026 close.<br>' +
+      '<strong>115</strong> stocks passed all three criteria (5,551 stocks total; 973 passed volume + 50-day MA filters) · Top 5 by Average Volume<br>' +
+      'Criteria: Average Volume over 500,000; Price Change 50-Day MA between -9.0909% and 0% (50-day MA above price by 0–10%); ATR/Price between 4% and 5% from table columns; sorted by Average Volume descending, Top 5.',
     noteHtml: 'Source: <a href="https://stockanalysis.com/stocks/screener/" target="_blank" rel="noopener noreferrer">StockAnalysis.com screener</a>.',
     rows: [
-      { ticker:"RIG", company:"Transocean Ltd.", price:"$4.79", atr:"0.22", atrp:"4.59%", avgVol:"53,661,657", ma50:"5.26", maAbove:"9.81%", chart:"https://stockanalysis.com/chart/RIG/" },
-      { ticker:"NCLH", company:"Norwegian Cruise Line Holdings Ltd.", price:"$17.61", atr:"0.74", atrp:"4.20%", avgVol:"15,641,947", ma50:"17.69", maAbove:"0.45%", chart:"https://stockanalysis.com/chart/NCLH/" },
-      { ticker:"VG", company:"Venture Global, Inc.", price:"$11.69", atr:"0.48", atrp:"4.11%", avgVol:"13,174,263", ma50:"12.21", maAbove:"4.45%", chart:"https://stockanalysis.com/chart/VG/" },
-      { ticker:"WU", company:"The Western Union Company", price:"$5.91", atr:"0.24", atrp:"4.06%", avgVol:"12,667,120", ma50:"6.26", maAbove:"5.92%", chart:"https://stockanalysis.com/chart/WU/" },
-      { ticker:"PINS", company:"Pinterest, Inc.", price:"$19.85", atr:"0.90", atrp:"4.53%", avgVol:"12,423,019", ma50:"20.03", maAbove:"0.91%", chart:"https://stockanalysis.com/chart/PINS/" }
+      { ticker:"VG", company:"Venture Global, Inc.", price:"$11.53", atr:"0.47", atrp:"4.08%", avgVol:"12,835,732", ma50:"12.18", maAbove:"5.64%", chart:"https://stockanalysis.com/chart/VG/" },
+      { ticker:"WU", company:"The Western Union Company", price:"$5.75", atr:"0.24", atrp:"4.17%", avgVol:"12,563,982", ma50:"6.26", maAbove:"8.87%", chart:"https://stockanalysis.com/chart/WU/" },
+      { ticker:"TSM", company:"Taiwan Semiconductor Manufacturing Company Limited", price:"$341.38", atr:"13.88", atrp:"4.07%", avgVol:"11,967,102", ma50:"371.54", maAbove:"8.84%", chart:"https://stockanalysis.com/chart/TSM/" },
+      { ticker:"COMP", company:"Compass, Inc.", price:"$10.17", atr:"0.47", atrp:"4.62%", avgVol:"11,954,691", ma50:"10.21", maAbove:"0.39%", chart:"https://stockanalysis.com/chart/COMP/" },
+      { ticker:"PINS", company:"Pinterest, Inc.", price:"$19.68", atr:"0.87", atrp:"4.42%", avgVol:"11,814,636", ma50:"19.97", maAbove:"1.47%", chart:"https://stockanalysis.com/chart/PINS/" }
     ],
   criteriaHtml: [
     "<b>ATR% 4–5%</b> · ATR(14) / Close",
@@ -129,7 +129,8 @@ var PL_DATA = {
       { date: "2026-12-23", label: "Dec 23", dateLabel: "Dec 23, 2026", value: 100732.50 },
       { date: "2026-12-24", label: "Dec 24", dateLabel: "Dec 24, 2026", value: 101279.50 },
       { date: "2026-12-28", label: "Dec 28", dateLabel: "Dec 28, 2026", value: 100843.98 },
-      { date: "2026-12-29", label: "Dec 29", dateLabel: "Dec 29, 2026", value: 100055.22, calcNote: "close" }
+      { date: "2026-12-29", label: "Dec 29", dateLabel: "Dec 29, 2026", value: 100055.22, calcNote: "close" },
+      { date: "2026-12-30", label: "Dec 30", dateLabel: "Dec 30, 2026", value: 98817.34, calcNote: "close" }
     ],
     indexSeries: [
       { id: "djia",    name: "DJIA",         color: "#8fbf5a", closes: [49799.83, 49781.23, 50106.46, 50539.15, 50481.92, 50411.75] },
@@ -141,11 +142,33 @@ var PL_DATA = {
 
   /* Strategy tab notes, newest check first. */
   strategy: {
-    latestPill: "Latest: Tue, Dec 29 · after close",
+    latestPill: "Latest: Wed, Dec 30 · close",
     introHtml: "<strong>Jim decides when to buy and when to sell; Jeff audits.</strong> Paper money only — $100,000 virtual. Started Mon, Dec 21, 2026 at about 1:50 PM ET from today's watchlist (prices as of 1:47 PM ET). Every buy and sell is logged below with its date and time.",
     checks: [
       {
         ariaLabel: "Latest after-close check",
+        title: "After-close check — Wed, Dec 30, 2026 · 4:00 PM ET",
+        paragraphsHtml: [
+          "<strong>Hold all, no trades.</strong> Wed Dec 30, 2026 after close (4:00 PM ET). No stop or target hit, and no new individual-stock buys before the Jan 4, 2027 80/20 transition.",
+          "<strong>Hold open stock positions:</strong> NU 1,500 @ $12.81 = $19,215.00 (-$255.00 unrealized, -1.31% vs entry $12.98; stop $12.20, target $14.02), OWL 2,100 @ $9.27 = $19,467.00 (-$178.50, -0.91% vs entry $9.355; stop $8.71, target $10.21), BTG 4,000 @ $4.68 = $18,720.00 (-$760.00, -3.90% vs entry $4.87; stop $4.55, target $5.29).",
+          "<strong>SGOV cash sweep:</strong> 412 shares @ $100.40 = $41,364.80, unrealized +$10.84 vs cost $41,353.96 (cash equivalent, not counted toward max 5 stock positions, no stop/target); residual cash $50.54.",
+          "<strong>Totals:</strong> stock positions $57,402.00 (stock unrealized -$1,193.50) + SGOV $41,364.80 + residual cash $50.54 = account <strong>$98,817.34</strong> (-1.18% from the $100,000 start; day P&amp;L Dec 30 -$1,237.88 vs the Dec 29 close of $100,055.22; realized P&amp;L $0.00; Profit $0.00 / Loss -$1,193.50, with the SGOV gain stated separately above).",
+          "<strong>No new buy:</strong> watchlist latest day unchanged (Dec 30: RIG, NCLH, VG, WU, PINS) &mdash; no new individual-stock buys before the Jan 4, 2027 80/20 transition."
+        ]
+      },
+      {
+        ariaLabel: "Earlier midday check",
+        title: "Midday check — Wed, Dec 30, 2026 · ~12:30 PM ET",
+        paragraphsHtml: [
+          "<strong>Hold legacy NU/OWL/BTG, no trades.</strong> Wed Dec 30, 2026 midday check (~12:30 PM ET). No stop or target hit, and no new individual-stock buys before the Jan 4, 2027 80/20 transition.",
+          "<strong>Hold open stock positions:</strong> NU 1,500 @ $12.7995 = $19,199.25 (-$270.75 unrealized, -1.39% vs entry $12.98; stop $12.20, target $14.02), OWL 2,100 @ $9.33 = $19,593.00 (-$52.50, -0.27% vs entry $9.355; stop $8.71, target $10.21), BTG 4,000 @ $4.71 = $18,840.00 (-$640.00, -3.29% vs entry $4.87; stop $4.55, target $5.29).",
+          "<strong>SGOV cash sweep:</strong> 412 shares @ $100.4072 = $41,367.77, unrealized +$13.81 vs cost $41,353.96 (cash equivalent, not counted toward max 5 stock positions, no stop/target); residual cash $50.54.",
+          "<strong>Totals:</strong> stock positions $57,632.25 (stock unrealized -$963.25) + SGOV $41,367.77 + residual cash $50.54 = account <strong>$99,050.56</strong> (-0.95% from the $100,000 start; realized P&amp;L $0.00; Profit $0.00 / Loss -$963.25, with the SGOV gain stated separately above).",
+          "<strong>No new buy:</strong> watchlist latest prices RIG $4.645, NCLH $17.505, VG $11.485, WU $5.805, PINS $19.565 &mdash; no new individual-stock buys before the Jan 4, 2027 80/20 transition."
+        ]
+      },
+      {
+        ariaLabel: "Earlier after-close check",
         title: "After-close check — Tue, Dec 29, 2026 · 4:00 PM ET",
         paragraphsHtml: [
           "Tue Dec 29, 2026 after close — hold legacy, no trades. Closes: NU $13.02 (+$60.00), OWL $9.54 (+$388.50), BTG $4.77 (-$400.00), SGOV $100.39. No stop/target hit; BTG weakest, below its 50-day average but well above stop $4.55. No new stock buys ahead of the Jan 4, 2027 80/20 transition. Account $100,055.22 (+0.06%), realized $0, residual cash $50.54."

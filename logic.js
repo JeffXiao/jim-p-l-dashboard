@@ -1,4 +1,4 @@
-/* logic.js — LOGIC ONLY. Pure calculations over PL_DATA. No DOM, no rendering: every
+/* logic.js — Pure calculations over PL_DATA. No DOM, no rendering: every
    function takes data in and returns values out, so the numbers can
    be checked without a browser.
    ===================================================================== */
