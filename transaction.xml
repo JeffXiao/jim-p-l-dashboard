@@ -12,7 +12,7 @@
   HOW TO ADD A FUTURE TRANSACTION
   - Copy a <transaction> block, give it the next sequential id, and
     append it inside <transactions> in chronological order.
-  - BUY:  type="BUY", status="open" while held. Fill date, time,
+  - BUY:  type="BUY", status="closed" while held. Fill date, time,
     timezone, ticker, shares, price, amount (= shares x price),
     stop, target (omit or leave empty if none, e.g. cash sweep),
     and <reason> with why it was bought.
@@ -32,12 +32,12 @@
     <type>paper</type>
     <capital currency="USD">100000</capital>
     <started>2026-12-21</started>
-    <realizedPnl currency="USD">0</realizedPnl>
-    <note>Paper money only; separate from Jeff's locked real ETF portfolio. No sells yet as of Dec 30, 2026; all four transactions below are open buys.</note>
+    <realizedPnl currency="USD">-1350.94</realizedPnl>
+    <note>Paper money only; separate from Jeff's locked real ETF portfolio. Legacy phase (Dec 21-31, 2026) closed at Dec 31, 2026 closing prices: final value $98,649.06 (-1.35%), realized P&amp;L -$1,350.94. Account reset to exactly $100,000.00 cash / 0% on Jan 1, 2027 at Jeff's instruction; investing starts Jan 4, 2027 (80/20). Dashboard Orders/History cleared at reset; this file keeps the full history.</note>
   </account>
 
   <transactions>
-    <transaction id="1" type="BUY" status="open">
+    <transaction id="1" type="BUY" status="closed">
       <date>2026-12-21</date>
       <time approximate="true">13:50</time>
       <timezone>America/New_York</timezone>
@@ -51,7 +51,7 @@
       <reason>Reclaimed 50-day SMA $12.89, up on the day.</reason>
     </transaction>
 
-    <transaction id="2" type="BUY" status="open">
+    <transaction id="2" type="BUY" status="closed">
       <date>2026-12-21</date>
       <time approximate="true">13:50</time>
       <timezone>America/New_York</timezone>
@@ -65,7 +65,7 @@
       <reason>Bouncing toward 50-day SMA $9.43, up about 2% on the day.</reason>
     </transaction>
 
-    <transaction id="3" type="BUY" status="open">
+    <transaction id="3" type="BUY" status="closed">
       <date>2026-12-21</date>
       <time approximate="true">13:50</time>
       <timezone>America/New_York</timezone>
@@ -79,7 +79,7 @@
       <reason>Just below 50-day SMA $4.92, gold-miner strength.</reason>
     </transaction>
 
-    <transaction id="4" type="BUY" status="open" cashEquivalent="true">
+    <transaction id="4" type="BUY" status="closed" cashEquivalent="true">
       <date>2026-12-28</date>
       <time approximate="true">09:42</time>
       <timezone>America/New_York</timezone>
@@ -90,6 +90,54 @@
       <stop></stop>
       <target></target>
       <reason>Idle-cash sweep into SGOV (iShares 0-3 Month Treasury Bond ETF) per Jeff's Dec 26, 2026 instruction. Cash-equivalent holding: not counted toward the max 5 stock positions, no stop/target; residual cash $50.54.</reason>
+    </transaction>
+
+    <transaction id="5" type="SELL" status="closed">
+      <date>2026-12-31</date>
+      <time>16:00</time>
+      <timezone>America/New_York</timezone>
+      <ticker>NU</ticker>
+      <shares>1500</shares>
+      <price currency="USD">12.73</price>
+      <amount currency="USD">19095.00</amount>
+      <realizedPnl currency="USD">-375.00</realizedPnl>
+      <reason>Legacy phase closed at Dec 31, 2026 close for Jan 1, 2027 reset to $100,000 (Jeff instruction Jan 1, 2027).</reason>
+    </transaction>
+
+    <transaction id="6" type="SELL" status="closed">
+      <date>2026-12-31</date>
+      <time>16:00</time>
+      <timezone>America/New_York</timezone>
+      <ticker>OWL</ticker>
+      <shares>2100</shares>
+      <price currency="USD">9.14</price>
+      <amount currency="USD">19194.00</amount>
+      <realizedPnl currency="USD">-451.50</realizedPnl>
+      <reason>Legacy phase closed at Dec 31, 2026 close for Jan 1, 2027 reset to $100,000 (Jeff instruction Jan 1, 2027).</reason>
+    </transaction>
+
+    <transaction id="7" type="SELL" status="closed">
+      <date>2026-12-31</date>
+      <time>16:00</time>
+      <timezone>America/New_York</timezone>
+      <ticker>BTG</ticker>
+      <shares>4000</shares>
+      <price currency="USD">4.73</price>
+      <amount currency="USD">18920.00</amount>
+      <realizedPnl currency="USD">-560.00</realizedPnl>
+      <reason>Legacy phase closed at Dec 31, 2026 close for Jan 1, 2027 reset to $100,000 (Jeff instruction Jan 1, 2027).</reason>
+    </transaction>
+
+    <transaction id="8" type="SELL" status="closed" cashEquivalent="true">
+      <date>2026-12-31</date>
+      <time>16:00</time>
+      <timezone>America/New_York</timezone>
+      <ticker>SGOV</ticker>
+      <shares>412</shares>
+      <price currency="USD">100.46</price>
+      <amount currency="USD">41389.52</amount>
+      <realizedPnl currency="USD">35.56</realizedPnl>
+      <reason>Cash sweep closed at Dec 31, 2026 close for Jan 1, 2027 reset to $100,000 (Jeff instruction Jan 1, 2027). Residual cash was $50.54; legacy final value $98,649.06.</reason>
     </transaction>
   </transactions>
 </portfolio>
